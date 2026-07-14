@@ -1,0 +1,2727 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="초등 3-4학년 줄넘기 챌린지 기록 앱" />
+  <title>줄넘기 챌린지 🏅</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Outfit:wght@800;900&display=swap" rel="stylesheet" />
+  <style>
+/* ════════ 리셋 & 변수 ════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --blue:  #1E88E5; --navy: #1565C0; --sky: #4FC3F7;
+  --green: #43A047; --lime: #66BB6A;
+  --orange:#FB8C00; --amber:#FFB300;
+  --red:   #E53935; --purple:#7B1FA2;
+  --bg:    #F0F7FF; --card: #ffffff;
+  --text:  #1a2a4a; --muted:#6b7a99; --border:#dde8f8;
+  --radius:16px; --shadow:0 4px 20px rgba(30,80,180,0.10);
+  --nav-h: 68px;
+}
+html,body{height:100%;font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;}
+button{cursor:pointer;font-family:'Noto Sans KR',sans-serif;border:none;outline:none;}
+input{font-family:'Noto Sans KR',sans-serif;}
+
+/* ════════ 로그인 화면 ════════ */
+#login-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:20px;
+  background:linear-gradient(135deg,#e3f2fd 0%,#e8f5e9 50%,#fff8e1 100%);
+}
+.login-card{
+  background:#fff;border-radius:28px;padding:36px 30px;width:100%;max-width:420px;
+  text-align:center;box-shadow:0 12px 48px rgba(30,100,200,0.15);border:3px solid var(--border);
+}
+.login-logo{font-size:60px;animation:jump 1s ease infinite alternate;}
+@keyframes jump{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+.login-title{
+  font-family:'Outfit',sans-serif;font-size:26px;font-weight:900;
+  background:linear-gradient(120deg,var(--blue),var(--purple));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;
+}
+.login-sub{color:var(--muted);font-size:13px;margin-bottom:14px;}
+
+.mode-chip{
+  display:inline-block;padding:4px 12px;border-radius:99px;
+  font-size:11px;font-weight:900;margin-bottom:14px;
+  background:#e3f2fd;color:var(--navy);border:1.5px solid #90caf9;
+}
+.mode-chip.demo{background:#fff8e1;color:#5a3000;border-color:#ffd54f;}
+.mode-chip.linked{background:#e8f5e9;color:#1b5e20;border-color:#a5d6a7;}
+
+.form-group{margin-bottom:14px;text-align:left;}
+.form-label{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;display:block;letter-spacing:.5px;}
+.form-select,.form-input{
+  width:100%;padding:13px 14px;border-radius:12px;border:2px solid var(--border);
+  background:#f5f9ff;color:var(--text);font-size:16px;outline:none;
+  transition:border-color .2s;
+}
+.form-select:focus,.form-input:focus{border-color:var(--blue);}
+.pw-row{position:relative;}
+.pw-toggle{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  background:none;font-size:18px;color:var(--muted);padding:4px;
+}
+
+.btn-login{
+  width:100%;padding:15px;border-radius:12px;font-size:17px;font-weight:900;
+  background:linear-gradient(120deg,var(--blue),var(--purple));color:#fff;
+  box-shadow:0 4px 16px rgba(30,100,200,0.3);transition:transform .15s,box-shadow .15s;
+  margin-top:4px;
+}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(30,100,200,0.4);}
+.btn-login:disabled{opacity:.4;transform:none;cursor:not-allowed;}
+.login-err{
+  color:var(--red);font-size:13px;font-weight:700;padding:10px 14px;
+  background:#fff5f5;border-radius:10px;border:1.5px solid #ffcdd2;
+  margin-top:12px;display:none;
+}
+.login-info{
+  color:#5a3000;font-size:12px;font-weight:700;padding:10px 14px;
+  background:#fff8e1;border-radius:10px;border:1.5px solid #ffd54f;
+  margin-top:12px;text-align:center;line-height:1.5;
+}
+
+/* ════════ 선생님 설정 (시작 버튼 아래) ════════ */
+.teacher-zone{
+  margin-top:16px;text-align:left;
+  border-top:1.5px dashed var(--border);
+  padding-top:14px;
+}
+.btn-teacher-toggle{
+  width:100%;padding:11px;border-radius:12px;font-size:13px;font-weight:700;
+  background:#f0f4ff;color:var(--navy);border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:background .15s;
+}
+.btn-teacher-toggle:hover{background:#e3edff;}
+.btn-teacher-toggle .arr{transition:transform .25s;font-size:14px;}
+.btn-teacher-toggle.open .arr{transform:rotate(180deg);}
+
+.teacher-panel{
+  display:none;margin-top:12px;padding:14px;
+  background:#f8fbff;border-radius:12px;border:1.5px solid var(--border);
+}
+.teacher-panel.show{display:block;}
+.teacher-panel h4{
+  font-size:13px;font-weight:900;color:var(--navy);margin-bottom:8px;
+}
+.teacher-panel p.help{
+  font-size:11px;font-weight:600;color:var(--muted);
+  margin-bottom:8px;line-height:1.5;
+}
+.exec-input{
+  width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);
+  background:#fff;font-size:12px;outline:none;
+  font-family:'Noto Sans KR',monospace,sans-serif;
+  word-break:break-all;
+}
+.exec-input:focus{border-color:var(--blue);}
+.teacher-btn-row{display:flex;gap:6px;margin-top:8px;}
+.btn-connect{
+  flex:1;padding:10px;border-radius:10px;font-size:13px;font-weight:900;
+  background:var(--blue);color:#fff;transition:background .15s;
+}
+.btn-connect:hover{background:var(--navy);}
+.btn-connect:disabled{opacity:.5;cursor:not-allowed;}
+.btn-disconnect{
+  padding:10px 14px;border-radius:10px;font-size:12px;font-weight:700;
+  background:#fff5f5;color:var(--red);border:1.5px solid #ffcdd2;
+}
+.btn-disconnect:hover{background:#ffebee;}
+
+.share-zone{
+  margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--border);
+  display:none;
+}
+.share-zone.show{display:block;}
+.share-link-row{display:flex;gap:6px;align-items:stretch;margin-top:6px;}
+.share-link-box{
+  flex:1;padding:9px 10px;border-radius:8px;border:1.5px solid var(--border);
+  background:#fff;font-size:11px;
+  font-family:'Noto Sans KR',monospace,sans-serif;
+  word-break:break-all;color:var(--text);
+  max-height:60px;overflow-y:auto;
+}
+.btn-copy{
+  padding:0 14px;border-radius:8px;font-size:12px;font-weight:900;
+  background:var(--green);color:#fff;white-space:nowrap;
+}
+.btn-copy:hover{background:#388E3C;}
+.conn-status{
+  font-size:11px;font-weight:700;padding:6px 10px;border-radius:8px;
+  margin-bottom:8px;display:none;
+}
+.conn-status.ok{display:block;background:#e8f5e9;color:#1b5e20;border:1.5px solid #a5d6a7;}
+.conn-status.err{display:block;background:#fff5f5;color:#c62828;border:1.5px solid #ffcdd2;}
+
+/* ════════ 앱 레이아웃 ════════ */
+#app{display:none;flex-direction:column;height:100vh;}
+#app.active{display:flex;}
+
+.app-header{
+  height:58px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;flex-shrink:0;
+  background:linear-gradient(90deg,var(--blue),var(--navy));
+  box-shadow:0 2px 12px rgba(30,80,180,0.25);z-index:100;
+}
+.hdr-logo{font-family:'Outfit',sans-serif;font-size:18px;font-weight:900;color:#fff;}
+.hdr-right{display:flex;align-items:center;gap:8px;}
+.hdr-user{display:flex;align-items:center;gap:6px;}
+.hdr-avatar{
+  width:32px;height:32px;border-radius:50%;background:var(--amber);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:900;color:#5a3000;border:2px solid rgba(255,255,255,.6);
+  flex-shrink:0;
+}
+.hdr-name{color:#fff;font-size:13px;font-weight:700;}
+.demo-tag{
+  background:rgba(255,255,255,.25);color:#fff;
+  font-size:10px;font-weight:900;padding:2px 7px;border-radius:99px;
+  margin-left:4px;border:1px solid rgba(255,255,255,.4);
+}
+
+.hdr-progress-container{
+  flex:1;display:flex;gap:12px;margin:0 14px;max-width:650px;
+}
+.hdr-progress-item{
+  flex:1;background:rgba(0,0,0,0.25);
+  border-radius:99px;padding:4px 10px;display:flex;flex-direction:column;gap:3px;
+  border:1px solid rgba(255,255,255,0.15);
+}
+.cp-header{display:flex;justify-content:space-between;align-items:center;}
+.cp-title{font-size:10px;font-weight:900;color:rgba(255,255,255,0.9);letter-spacing:0.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cp-values{font-size:10px;font-weight:700;color:#fff;white-space:nowrap;}
+.cp-bar-bg{height:6px;background:rgba(255,255,255,0.2);border-radius:99px;overflow:hidden;}
+.cp-bar-fill{height:100%;transition:width 0.8s cubic-bezier(0.1, 0.5, 0.2, 1);}
+.cp-bar-fill.class{background:linear-gradient(90deg,#4fc3f7,#fffde7);box-shadow:0 0 10px rgba(79,195,247,0.5);}
+.cp-bar-fill.personal{background:linear-gradient(90deg,#81c784,#fff176);box-shadow:0 0 10px rgba(129,199,132,0.5);}
+
+@media(max-width:850px){
+  .hdr-progress-container{display:none;}
+}
+
+.btn-out{
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);
+  color:#fff;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;
+  transition:background .2s;
+}
+.btn-out:hover{background:rgba(255,255,255,.3);}
+
+.tab-bar{display:flex;background:#fff;border-bottom:2px solid var(--border);flex-shrink:0;z-index:50;}
+.tab-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;padding:8px 4px;font-size:13px;font-weight:700;color:var(--muted);
+  border-bottom:3px solid transparent;transition:all .2s;background:none;
+}
+.tab-item .ti{font-size:22px;line-height:1;}
+.tab-item.active{color:var(--blue);border-bottom-color:var(--blue);}
+
+.app-body{flex:1;overflow:hidden;display:flex;}
+.panels{flex:1;overflow:hidden;position:relative;}
+.panel{position:absolute;inset:0;overflow-y:auto;padding:20px 16px;display:none;}
+.panel.active{display:block;}
+
+.bottom-nav{display:none;}
+@media(max-width:600px){
+  .tab-bar{display:none;}
+  .bottom-nav{
+    display:flex;position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);
+    background:#fff;border-top:2px solid var(--border);z-index:200;
+    box-shadow:0 -4px 20px rgba(30,80,180,0.10);
+  }
+  .bnav-item{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;font-size:12px;font-weight:700;color:var(--muted);background:none;border:none;
+  }
+  .bnav-item .bi{font-size:26px;}
+  .bnav-item.active{color:var(--blue);}
+  .panels .panel{padding-bottom:calc(var(--nav-h) + 20px);}
+}
+
+@media(min-width:768px){
+  .app-body{flex-direction:row;}
+  .sidebar-pane{
+    width:290px;flex-shrink:0;overflow-y:auto;
+    background:#fff;border-right:2px solid var(--border);padding:20px 16px;
+  }
+  .panels{flex:1;}
+}
+@media(max-width:767px){.sidebar-pane{display:none;}}
+
+.card{
+  background:var(--card);border-radius:var(--radius);padding:22px;
+  box-shadow:var(--shadow);border:2px solid var(--border);margin-bottom:16px;
+}
+.card-title{font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px;margin-bottom:16px;}
+.card-title .em{font-size:24px;}
+
+.home-welcome{text-align:center;padding:32px 20px 24px;}
+.home-welcome .wt{font-family:'Outfit',sans-serif;font-size:28px;font-weight:900;color:var(--navy);margin-bottom:12px;}
+.home-welcome .ws{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;}
+
+.title-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,#fff8e1,#ffd54f);color:#5a3000;
+  padding:5px 14px;border-radius:99px;font-size:15px;font-weight:900;
+  border:1.8px solid #ffb300;vertical-align:middle;margin-left:8px;
+  box-shadow:0 4px 10px rgba(255,179,0,0.25);
+  animation:bounceIn 0.8s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes bounceIn{from{transform:scale(0.5);opacity:0}to{transform:scale(1);opacity:1}}
+
+.btn-title-check{
+  background:linear-gradient(120deg,#FB8C00,#FFB300);color:#fff;
+  padding:8px 16px;border-radius:14px;text-align:center;
+  box-shadow:0 6px 14px rgba(251,140,0,0.3);border:none;
+  display:flex;flex-direction:column;align-items:center;line-height:1.2;
+  transition:transform 0.2s,box-shadow 0.2s;
+}
+.btn-title-check:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(251,140,0,0.4);}
+.bc-sub{font-size:10px;font-weight:900;opacity:0.9;margin-bottom:1px;}
+.bc-main{font-size:16px;font-weight:900;white-space:nowrap;}
+
+.ws-msg{font-size:17px;font-weight:700;color:var(--muted);}
+
+.home-btns{display:flex;flex-direction:row;gap:14px;padding:0 4px 20px;}
+.home-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;padding:28px 16px;border-radius:20px;
+  border:none;text-align:center;
+  transition:transform .18s,box-shadow .18s;
+  box-shadow:0 6px 20px rgba(0,0,0,.12);
+  min-height:160px;
+}
+.home-btn:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.18);}
+.home-btn:active{transform:translateY(0);}
+.home-btn.fitness{background:linear-gradient(145deg,#1E88E5,#1565C0);}
+.home-btn.skill{background:linear-gradient(145deg,#FB8C00,#FFB300);}
+.hb-icon{font-size:44px;}
+.hb-text{width:100%;}
+.hb-title{font-size:17px;font-weight:900;color:#fff;margin-bottom:5px;line-height:1.3;}
+.hb-sub{font-size:12px;color:rgba(255,255,255,.85);line-height:1.4;}
+.hb-arrow{display:none;}
+
+.challenge-modal-card .hb-title{font-size:22px;margin-bottom:5px;color:inherit;}
+.challenge-modal-card .hb-sub{font-size:15px;font-weight:900;line-height:1.4;}
+.challenge-modal-card .hb-icon{font-size:38px;width:60px;height:60px;background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.1);flex-shrink:0;}
+.challenge-modal-card .home-btn{min-height:auto;flex-direction:row;text-align:left;gap:14px;padding:16px 20px !important;}
+
+@media(max-width:480px){
+  .home-btns{flex-direction:column;}
+  .home-btn{min-height:110px;flex-direction:row;text-align:left;gap:14px;padding:22px 20px;}
+  .hb-text{text-align:left;}
+  .hb-arrow{display:block;font-size:22px;color:rgba(255,255,255,.7);margin-left:auto;}
+}
+
+.my-goal-card{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:2.5px solid var(--border);margin-top:16px;}
+.mg-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.mg-title{font-size:16px;font-weight:900;color:var(--text);}
+.mg-val{font-size:14px;font-weight:700;color:var(--blue);}
+.mg-bar-bg{height:16px;background:#f0f4f8;border-radius:99px;overflow:hidden;border:1.5px solid var(--border);}
+.mg-bar-fill{
+  height:100%;background:linear-gradient(90deg,#ff9a9e 0%,#fecfef 100%);
+  transition:width 1s cubic-bezier(0.1,0.5,0.2,1);
+  position:relative;
+}
+.mg-bar-fill::after{
+  content:'';position:absolute;top:0;left:0;right:0;bottom:0;
+  background:linear-gradient(rgba(255,255,255,0.3),rgba(255,255,255,0));
+}
+
+.quick-stat{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 4px;}
+.qs-box{border-radius:14px;padding:18px 12px;text-align:center;border:2px solid transparent;}
+.qs-box.blue{background:linear-gradient(135deg,#e3f2fd,#bbdefb);border-color:#90caf9;}
+.qs-box.green{background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border-color:#a5d6a7;}
+.qs-icon{font-size:30px;margin-bottom:6px;}
+.qs-val{font-size:30px;font-weight:900;line-height:1;}
+.qs-val.blue{color:var(--blue);}
+.qs-val.green{color:var(--green);}
+.qs-label{font-size:13px;font-weight:700;color:var(--muted);margin-top:5px;}
+
+/* ════════ 체력 훈련 ════════ */
+.sw-wrap{
+  background:linear-gradient(135deg,#e3f2fd,#e8eaf6);border-radius:var(--radius);
+  padding:22px 18px;text-align:center;margin-bottom:14px;border:2px solid #90caf9;
+}
+.sw-time{font-family:'Outfit',sans-serif;font-size:72px;font-weight:900;color:var(--navy);line-height:1;letter-spacing:-2px;}
+.sw-sub{font-size:14px;font-weight:700;color:var(--muted);letter-spacing:1px;margin-top:5px;}
+.sw-btns{display:flex;gap:8px;margin-bottom:10px;}
+.sw-btn{flex:1;padding:16px 8px;border-radius:12px;font-size:15px;font-weight:700;transition:transform .15s;}
+.sw-btn.start{background:linear-gradient(120deg,#43A047,#66BB6A);color:#fff;box-shadow:0 4px 12px rgba(67,160,71,.3);}
+.sw-btn.stop{background:linear-gradient(120deg,#E53935,#EF5350);color:#fff;box-shadow:0 4px 12px rgba(229,57,53,.3);}
+.sw-btn.reset{background:#f0f4ff;color:var(--muted);border:2px solid var(--border);}
+.sw-btn.save{background:linear-gradient(120deg,var(--amber),var(--orange));color:#fff;box-shadow:0 4px 12px rgba(251,140,0,.3);}
+.sw-btn:hover{transform:translateY(-2px);}
+.sw-btn:active{transform:translateY(0);}
+.sw-btn:disabled{opacity:.35;transform:none;cursor:not-allowed;}
+
+.divider-row{display:flex;align-items:center;gap:12px;margin:16px 0;}
+.divider-row::before,.divider-row::after{content:'';flex:1;height:1.5px;background:var(--border);}
+.divider-row span{font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap;}
+
+.manual-row{display:flex;gap:8px;align-items:stretch;}
+.manual-input{
+  flex:1;padding:14px 14px;border:2px solid var(--border);border-radius:12px;
+  font-size:18px;font-weight:700;color:var(--text);background:#f5f9ff;outline:none;
+}
+.manual-input:focus{border-color:var(--blue);}
+.manual-unit{display:flex;align-items:center;font-size:16px;font-weight:700;color:var(--muted);}
+.btn-msave{
+  padding:14px 18px;border-radius:12px;font-size:16px;font-weight:700;
+  background:linear-gradient(120deg,var(--blue),var(--navy));color:#fff;
+  box-shadow:0 4px 12px rgba(30,100,200,.25);transition:transform .15s;white-space:nowrap;
+}
+.btn-msave:hover{transform:translateY(-2px);}
+
+.log-list{display:flex;flex-direction:column;gap:8px;}
+.log-item{
+  display:flex;justify-content:space-between;align-items:center;
+  background:#f5f9ff;border-radius:10px;padding:12px 16px;border:1.5px solid var(--border);
+}
+.log-type{font-size:15px;font-weight:700;}
+.log-detail{font-size:13px;color:var(--muted);}
+.log-time{font-size:13px;color:var(--muted);}
+
+/* ════════ 기술 도전 ════════ */
+.skill-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.skill-card{
+  border:3px solid transparent;border-radius:14px;padding:14px 8px;
+  text-align:center;transition:transform .2s,box-shadow .2s,opacity .2s,filter .2s;
+  cursor:pointer;position:relative;
+}
+.skill-card:hover{filter:brightness(.93);transform:scale(1.03);}
+.skill-card.sel{
+  box-shadow:0 10px 28px rgba(0,0,0,.28),0 0 0 3px #fff inset;
+  transform:scale(1.08);filter:brightness(1.04) saturate(1.2);
+  border-color:currentColor;z-index:2;
+}
+.skill-card.sel::after{
+  content:'✓';position:absolute;top:-10px;right:-10px;
+  width:32px;height:32px;border-radius:50%;
+  background:#fff;color:currentColor;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:900;border:3px solid currentColor;
+  box-shadow:0 4px 12px rgba(0,0,0,.25);
+  animation:checkPop .35s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes checkPop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.skill-grid.has-sel .skill-card:not(.sel){opacity:.45;filter:saturate(.55);transform:scale(.96);}
+.skill-grid.has-sel .skill-card:not(.sel):hover{opacity:.85;filter:saturate(.9);transform:scale(1.0);}
+.sc-emoji{font-size:32px;display:block;margin-bottom:6px;}
+.sc-name{font-size:14px;font-weight:900;line-height:1.2;}
+.sc-rule{font-size:11px;font-weight:700;margin-top:4px;opacity:.75;}
+
+.gauge-track{height:10px;background:#dde8f8;border-radius:99px;overflow:hidden;}
+.gauge-fill{
+  height:100%;border-radius:99px;transition:width .7s cubic-bezier(.4,0,.2,1);
+  background:linear-gradient(90deg,var(--sky),var(--blue));position:relative;
+}
+.gauge-fill::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);
+  animation:shimmer 1.8s infinite;
+}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+.skill-empty{
+  background:#f5f9ff;border:2.5px dashed #c0d4ee;border-radius:var(--radius);
+  padding:32px 20px;text-align:center;color:var(--muted);
+  font-size:15px;font-weight:700;margin-bottom:14px;
+}
+.skill-empty .em{font-size:36px;display:block;margin-bottom:6px;}
+
+.skill-action-panel{
+  display:none;
+  --skill-c:var(--blue);
+  --skill-bg:linear-gradient(135deg,#e3f2fd,#bbdefb);
+  border-radius:var(--radius);padding:18px 18px 14px;margin-bottom:14px;
+  border:3px solid var(--skill-c);background:var(--skill-bg);color:var(--skill-c);
+  box-shadow:0 6px 20px rgba(0,0,0,.08);
+  transition:background .35s,border-color .35s,color .35s;
+}
+.skill-action-panel.show{display:block;animation:panelIn .35s ease;}
+@keyframes panelIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+
+.sap-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap;}
+.sap-name{font-size:18px;font-weight:900;line-height:1;}
+.sap-best{
+  font-size:13px;font-weight:900;
+  background:rgba(255,255,255,.85);padding:6px 12px;border-radius:99px;white-space:nowrap;
+}
+
+.sap-gauge-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.sap-lv-badge{
+  font-size:13px;font-weight:900;padding:6px 12px;border-radius:99px;
+  background:var(--skill-c);color:#fff;flex-shrink:0;
+}
+.sap-track{
+  flex:1;height:14px;background:rgba(255,255,255,.7);
+  border-radius:99px;overflow:hidden;border:1.5px solid rgba(0,0,0,.06);
+}
+.sap-fill{
+  height:100%;background:var(--skill-c);border-radius:99px;
+  transition:width .7s cubic-bezier(.4,0,.2,1);position:relative;
+}
+.sap-fill::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);
+  animation:shimmer 1.8s infinite;
+}
+.sap-next{font-size:12px;font-weight:700;flex-shrink:0;opacity:.85;white-space:nowrap;}
+
+.sap-input-row{display:flex;align-items:stretch;gap:8px;}
+.sap-input{
+  flex:1;padding:10px 14px;
+  border:3px solid var(--skill-c);border-radius:12px;
+  font-size:32px;font-weight:900;color:var(--skill-c);
+  background:#fff;text-align:center;outline:none;min-width:0;
+  -moz-appearance:textfield;appearance:textfield;
+}
+.sap-input::-webkit-inner-spin-button,
+.sap-input::-webkit-outer-spin-button{-webkit-appearance:none;appearance:none;margin:0;}
+.sap-input:focus{box-shadow:0 0 0 4px rgba(0,0,0,.08);}
+.sap-unit{display:flex;align-items:center;font-size:20px;font-weight:900;flex-shrink:0;padding:0 4px;}
+.sap-submit{
+  padding:0 20px;border-radius:12px;font-size:15px;font-weight:900;
+  background:var(--skill-c);color:#fff;border:none;white-space:nowrap;
+  box-shadow:0 4px 12px rgba(0,0,0,.18);transition:transform .15s,box-shadow .15s;
+  flex-shrink:0;cursor:pointer;
+}
+.sap-submit:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(0,0,0,.22);}
+.sap-submit:active{transform:translateY(0);}
+.sap-submit:disabled{opacity:.5;transform:none;cursor:not-allowed;}
+
+@media(max-width:480px){
+  .sap-input-row{flex-wrap:wrap;}
+  .sap-submit{flex-basis:100%;padding:14px;margin-top:6px;}
+}
+
+.sap-hint{font-size:11px;font-weight:700;opacity:.75;margin-top:10px;text-align:center;}
+
+/* ════════ 현황표 ════════ */
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.stat-box{border-radius:14px;padding:18px 12px;text-align:center;border:2px solid transparent;}
+.stat-box.blue{background:linear-gradient(135deg,#e3f2fd,#bbdefb);border-color:#90caf9;}
+.stat-box.green{background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border-color:#a5d6a7;}
+.stat-icon{font-size:32px;margin-bottom:5px;}
+.stat-val{font-size:30px;font-weight:900;line-height:1;}
+.stat-val.blue{color:var(--blue);}
+.stat-val.green{color:var(--green);}
+.stat-label{font-size:13px;font-weight:700;color:var(--muted);margin-top:4px;}
+
+.stamp-row{display:grid;grid-template-columns:repeat(5,34px);gap:10px 8px;margin:10px 0 6px;width:max-content;}
+.stamp{
+  width:34px;height:34px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:18px;border:2px solid var(--border);
+  background:#f5f9ff;transition:all .3s;
+}
+.stamp.bronze.earned{background:linear-gradient(135deg,#ffccbc,#ffab91);border-color:#d84315;}
+.stamp.silver.earned{background:linear-gradient(135deg,#f5f5f5,#e0e0e0);border-color:#9e9e9e;}
+.stamp.gold.earned{background:linear-gradient(135deg,#fff8e1,#ffd54f);border-color:var(--amber);}
+
+.skill-gauge-list{display:flex;flex-direction:column;gap:10px;}
+
+.sgauge{
+  --sg-c:var(--blue);
+  --sg-bg:linear-gradient(135deg,#e3f2fd,#bbdefb);
+  background:#fff;border-radius:14px;
+  padding:12px 14px 13px;border:1.5px solid var(--border);
+  border-left:5px solid var(--sg-c);
+  transition:transform .15s,box-shadow .15s;position:relative;
+}
+.sgauge:hover{transform:translateX(2px);box-shadow:0 4px 14px rgba(0,0,0,.07);}
+.sgauge.maxed{
+  background:linear-gradient(135deg,#fffef7,#fffdf0);
+  border-color:#ffd54f;border-left-width:6px;
+  box-shadow:0 0 0 1px rgba(255,193,7,.15),0 2px 8px rgba(255,152,0,.08);
+}
+.sgauge-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;}
+.sgauge-name{
+  font-size:14px;font-weight:900;
+  display:flex;align-items:center;gap:9px;
+  color:var(--sg-c);flex:1;min-width:0;
+}
+.sgauge-name .sg-emoji{
+  width:28px;height:28px;border-radius:8px;
+  background:var(--sg-bg);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.04);
+}
+.sgauge-meta{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.sgauge-cnt{font-size:13px;font-weight:900;color:var(--sg-c);}
+.lv-badge{
+  font-size:11px;font-weight:900;padding:3px 10px;border-radius:99px;
+  background:var(--sg-c);color:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.12);white-space:nowrap;
+}
+.lv-badge.zero{background:#aab2c5;box-shadow:none;}
+.lv-badge.max{
+  background:linear-gradient(120deg,#FB8C00,#FFB300);
+  box-shadow:0 2px 10px rgba(251,140,0,.45);
+}
+.sgauge .gauge-track{height:9px;background:#eef2f9;border-radius:99px;overflow:hidden;border:1px solid #e1e8f5;}
+.sgauge .gauge-fill{background:linear-gradient(90deg,var(--sg-c),var(--sg-c));opacity:.85;}
+.sgauge.maxed .gauge-fill{
+  background:linear-gradient(90deg,var(--sg-c),#FFB300);
+  box-shadow:inset 0 0 8px rgba(255,193,7,.3);
+}
+
+.sb-title{
+  font-size:15px;font-weight:900;letter-spacing:.3px;color:var(--text);
+  margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;
+}
+.sb-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+
+.btn-stamp-info{
+  font-size:11px;font-weight:900;padding:3px 10px;border-radius:8px;
+  background:linear-gradient(120deg,var(--amber),var(--orange));color:#fff;
+  border:none;cursor:pointer;white-space:nowrap;
+}
+
+/* ════════ 모달 (정보/확인/레벨업/챌린지) ════════ */
+.info-modal{
+  display:none;position:fixed;inset:0;z-index:9100;
+  background:rgba(0,0,0,.5);backdrop-filter:blur(6px);
+  align-items:center;justify-content:center;padding:20px;
+}
+.info-modal.show{display:flex;}
+.info-card{
+  background:#fff;border-radius:28px;padding:40px 32px;
+  max-width:550px;width:100%;box-shadow:0 16px 64px rgba(0,0,0,.25);
+  animation:popIn .35s cubic-bezier(.34,1.56,.64,1);
+  border:4px solid var(--border);
+}
+.info-card h2{font-size:32px;font-weight:900;margin-bottom:20px;color:var(--navy);letter-spacing:-0.5px;}
+.info-card p{font-size:22px;line-height:1.5;margin-bottom:24px;word-break:keep-all;}
+.info-card ul{list-style:none;display:flex;flex-direction:column;gap:14px;margin-bottom:28px;}
+.info-card li{
+  display:flex;align-items:center;gap:15px;
+  background:#f5f9ff;border-radius:16px;padding:16px 20px;
+  font-size:20px;font-weight:900;color:var(--text);border:2px solid var(--border);
+}
+.info-card li .em{font-size:32px;flex-shrink:0;}
+.btn-info-close{
+  width:100%;padding:18px;border-radius:16px;font-size:22px;font-weight:900;
+  background:linear-gradient(120deg,var(--blue),var(--navy));color:#fff;
+  box-shadow:0 8px 20px rgba(30,100,200,0.3);
+}
+
+@media(max-width:600px){
+  .info-modal{padding:12px;}
+  .info-card.challenge-modal-card{padding:24px 18px !important;border-radius:20px !important;}
+  .info-card.challenge-modal-card h2{font-size:22px !important;margin-bottom:12px !important;}
+  .info-card.challenge-modal-card p{font-size:15px !important;margin-bottom:16px !important;}
+  .challenge-modal-card .hb-title{font-size:20px !important;margin-bottom:4px !important;}
+  .challenge-modal-card .hb-sub{font-size:15px !important;}
+  .challenge-modal-card .hb-icon{font-size:32px !important;width:54px !important;height:54px !important;border-radius:12px !important;}
+  .challenge-modal-card .home-btn{padding:14px 16px !important;gap:14px !important;border-width:3px !important;}
+  .info-modal#challenge-modal p[style*="margin-top:28px"]{font-size:16px !important;margin-top:20px !important;}
+}
+
+#confirm-modal{
+  display:none;position:fixed;inset:0;z-index:9200;
+  background:rgba(0,0,0,.55);backdrop-filter:blur(6px);
+  align-items:center;justify-content:center;padding:20px;
+}
+#confirm-modal.show{display:flex;}
+.confirm-card{
+  background:#fff;border-radius:24px;padding:32px 28px 26px;
+  max-width:360px;width:100%;text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,.3);
+  animation:popIn .35s cubic-bezier(.34,1.56,.64,1);
+  border:3px solid var(--border);
+}
+.confirm-emoji{font-size:52px;margin-bottom:10px;line-height:1;}
+.confirm-title{font-size:20px;font-weight:900;color:var(--navy);margin-bottom:8px;}
+.confirm-msg{font-size:14px;font-weight:700;color:var(--text);line-height:1.6;margin-bottom:8px;word-break:keep-all;}
+.confirm-warn{
+  font-size:13px;font-weight:900;color:var(--red);
+  background:#fff5f5;border:1.5px solid #ffcdd2;border-radius:10px;
+  padding:10px 14px;margin-bottom:20px;
+}
+.confirm-btns{display:flex;gap:10px;}
+.confirm-btns button{
+  flex:1;padding:14px;border-radius:12px;font-size:16px;font-weight:900;
+  transition:transform .15s,box-shadow .15s;border:none;cursor:pointer;
+}
+.btn-confirm-ok{
+  background:linear-gradient(120deg,var(--green),var(--lime));color:#fff;
+  box-shadow:0 4px 14px rgba(67,160,71,.3);
+}
+.btn-confirm-ok:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(67,160,71,.4);}
+.btn-confirm-cancel{
+  background:#f0f4ff;color:var(--muted);border:2px solid var(--border) !important;
+}
+.btn-confirm-cancel:hover{background:#e8edf8;transform:translateY(-2px);}
+
+.sec-toggle{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px;border-radius:14px;font-size:15px;font-weight:900;
+  background:linear-gradient(120deg,#e3f2fd,#bbdefb);color:var(--navy);
+  border:2px solid #90caf9;margin-bottom:12px;transition:all .2s;cursor:pointer;
+}
+.sec-toggle:hover{filter:brightness(.95);}
+.sec-toggle .arr{font-size:18px;transition:transform .2s;}
+.sec-toggle.open .arr{transform:rotate(180deg);}
+
+.cal-wrap{background:#f5f9ff;border-radius:14px;padding:16px;border:1.5px solid var(--border);margin-bottom:12px;}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.cal-nav span{font-size:16px;font-weight:900;color:var(--navy);}
+.btn-cal-nav{
+  background:var(--blue);color:#fff;border:none;border-radius:8px;
+  width:32px;height:32px;font-size:16px;cursor:pointer;font-weight:900;
+}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;}
+.cal-head{font-size:11px;font-weight:900;color:var(--muted);padding:4px 0;}
+.cal-cell{
+  border-radius:8px;padding:6px 2px;font-size:11px;font-weight:700;
+  min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+}
+.cal-cell.no-data{color:#ccc;}
+.cal-cell.has-data{background:linear-gradient(135deg,#e3f2fd,#bbdefb);color:var(--blue);}
+.cal-cell .cal-day{font-size:13px;font-weight:900;}
+.cal-cell .cal-min{font-size:10px;color:var(--navy);font-weight:700;}
+.cal-cell.today{border:2px solid var(--blue);}
+
+.chart-container{
+  background:#f5f9ff;border-radius:14px;padding:16px;border:1.5px solid var(--border);
+  margin-bottom:12px;position:relative;height:240px;
+}
+.chart-empty{text-align:center;padding:30px 20px;color:var(--muted);font-size:13px;font-weight:700;}
+.chart-legend{
+  display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;
+  margin-top:10px;padding:8px;background:#f5f9ff;border-radius:10px;
+}
+.chart-legend-item{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;}
+.chart-legend-dot{width:12px;height:12px;border-radius:3px;}
+
+#lu-modal{
+  display:none;position:fixed;inset:0;z-index:9000;
+  background:rgba(0,0,0,.5);backdrop-filter:blur(6px);
+  align-items:center;justify-content:center;padding:20px;
+}
+#lu-modal.show{display:flex;}
+.lu-card{
+  background:#fff;border-radius:28px;padding:38px 30px;text-align:center;
+  max-width:340px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25);
+  animation:popIn .45s cubic-bezier(.34,1.56,.64,1);border:4px solid var(--amber);
+}
+@keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.lu-emoji{font-size:72px;line-height:1;animation:bEl .6s ease .2s both;}
+@keyframes bEl{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.lu-title{font-family:'Outfit',sans-serif;font-size:26px;font-weight:900;color:var(--orange);margin:10px 0 6px;}
+.lu-desc{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:22px;}
+.btn-lu-close{
+  padding:13px 36px;border-radius:12px;font-size:16px;font-weight:900;
+  background:linear-gradient(120deg,var(--orange),var(--amber));color:#fff;
+  box-shadow:0 4px 16px rgba(251,140,0,.35);
+}
+
+#toast-box{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8000;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:90%;max-width:320px;}
+.toast{
+  background:#fff;border-radius:12px;padding:11px 16px;font-size:13px;font-weight:700;
+  box-shadow:0 6px 24px rgba(0,0,0,.14);animation:slideD .3s ease;text-align:center;
+  border-left:5px solid var(--blue);
+}
+.toast.s{border-color:var(--green);}
+.toast.e{border-color:var(--red);}
+.toast.g{border-color:var(--amber);}
+@keyframes slideD{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+
+#spinner{display:none;position:fixed;inset:0;z-index:7000;background:rgba(240,247,255,.75);backdrop-filter:blur(4px);align-items:center;justify-content:center;}
+#spinner.show{display:flex;}
+.spin-ring{width:48px;height:48px;border:5px solid #dde8f8;border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.empty-state{text-align:center;padding:36px 20px;color:var(--muted);}
+.empty-state .em{font-size:44px;margin-bottom:8px;}
+.empty-state p{font-size:13px;font-weight:700;}
+  </style>
+</head>
+<body>
+
+<div id="spinner"><div class="spin-ring"></div></div>
+<div id="toast-box"></div>
+
+<!-- 레벨업 모달 -->
+<div id="lu-modal">
+  <div class="lu-card">
+    <div class="lu-emoji" id="lu-emoji">🏅</div>
+    <div class="lu-title" id="lu-title">레벨 업!</div>
+    <div class="lu-desc"  id="lu-desc"></div>
+    <button class="btn-lu-close" onclick="closeLU()">확인 ✨</button>
+  </div>
+</div>
+
+<!-- ════════════════════════
+     로그인 화면
+════════════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">🏃</div>
+    <h1 class="login-title">줄넘기 챌린지!</h1>
+    <p class="login-sub">나의 기록을 쌓고 레벨업 도전! 💪</p>
+
+    <div id="mode-chip-box"></div>
+
+    <div class="form-group">
+      <label class="form-label">🙋 학생 선택</label>
+      <select class="form-select" id="stu-sel" onchange="onStudentChange()">
+        <option value="">⏳ 학생 목록 불러오는 중...</option>
+      </select>
+    </div>
+
+    <div class="form-group" id="pw-group" style="display:none;">
+      <label class="form-label">🔒 비밀번호</label>
+      <div class="pw-row">
+        <input class="form-input" id="pw-input" type="password"
+               placeholder="비밀번호를 입력하세요"
+               onkeydown="if(event.key==='Enter')doLogin()" />
+        <button class="pw-toggle" onclick="togglePw()" type="button">👁️</button>
+      </div>
+    </div>
+
+    <div class="login-err" id="login-err"></div>
+    <div class="login-info" id="login-info" style="display:none;"></div>
+
+    <button class="btn-login" id="login-btn" onclick="doLogin()" disabled>
+      🚀 시작하기!
+    </button>
+
+    <!-- ⚙️ 선생님 설정: 시작 버튼 바로 아래 (학생 링크 접속 시 DOM에서 제거됨) -->
+    <div class="teacher-zone" data-teacher-only>
+      <button class="btn-teacher-toggle" id="btn-tt" onclick="toggleTeacherPanel()" type="button">
+        <span>⚙️ 선생님 설정</span>
+        <span class="arr">▾</span>
+      </button>
+
+      <div class="teacher-panel" id="teacher-panel">
+        <h4>📌 우리 반 시트 연결</h4>
+        <p class="help">
+          선생님의 구글 시트에서 [확장 프로그램 → Apps Script → 배포]로 만든
+          ".../exec" 주소를 붙여넣으세요.
+        </p>
+
+        <div class="conn-status" id="conn-status"></div>
+
+        <input class="exec-input" id="exec-input" type="text"
+               placeholder="https://script.google.com/.../exec" />
+
+        <div class="teacher-btn-row">
+          <button class="btn-connect" id="btn-connect" onclick="doConnect()" type="button">연결하기</button>
+          <button class="btn-disconnect" id="btn-disconnect" onclick="doDisconnect()" type="button" style="display:none;">연결 해제</button>
+        </div>
+
+        <div class="share-zone" id="share-zone">
+          <h4 style="margin-bottom:6px;">📤 학생용 입장 주소</h4>
+          <p class="help">아래 주소를 복사해서 학생들에게 공유하면, 학생들은 이 시트로 자동 연결됩니다.</p>
+          <div class="share-link-row">
+            <div class="share-link-box" id="share-link"></div>
+            <button class="btn-copy" onclick="copyShareLink()" type="button">복사</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════
+     메인 앱
+════════════════════════ -->
+<div id="app">
+  <header class="app-header">
+    <div class="hdr-logo">줄넘기 챌린지 🏅</div>
+
+    <div class="hdr-progress-container">
+      <div class="hdr-progress-item">
+        <div class="cp-header">
+          <span class="cp-title">🏠 우리 반 합계</span>
+          <span class="cp-values" id="h-class-txt">0 / 0</span>
+        </div>
+        <div class="cp-bar-bg">
+          <div class="cp-bar-fill class" id="h-class-fill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="hdr-progress-item">
+        <div class="cp-header">
+          <span class="cp-title" id="h-my-title">🚩 이번 달 목표</span>
+          <span class="cp-values" id="h-my-txt">0 / 0</span>
+        </div>
+        <div class="cp-bar-bg">
+          <div class="cp-bar-fill personal" id="h-my-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hdr-right">
+      <div class="hdr-user">
+        <div class="hdr-avatar" id="hdr-av">?</div>
+        <span class="hdr-name" id="hdr-name">-</span>
+        <span class="demo-tag" id="demo-tag" style="display:none;">체험</span>
+      </div>
+      <button class="btn-out" onclick="doLogout()">나가기</button>
+    </div>
+  </header>
+
+  <div class="tab-bar">
+    <button class="tab-item active" id="tb-0" onclick="goTab(0)"><span class="ti">🏠</span>홈</button>
+    <button class="tab-item"        id="tb-1" onclick="goTab(1)"><span class="ti">⏱️</span>체력훈련</button>
+    <button class="tab-item"        id="tb-2" onclick="goTab(2)"><span class="ti">🏅</span>기술도전</button>
+    <button class="tab-item"        id="tb-3" onclick="goTab(3)"><span class="ti">📊</span>현황표</button>
+  </div>
+
+  <div class="app-body">
+    <aside class="sidebar-pane">
+      <p class="sb-title">📊 내 현황</p>
+      <div class="sb-stat-grid">
+        <div class="stat-box blue">
+          <div class="stat-icon">⏱️</div>
+          <div class="stat-val blue" id="sb-min">0</div>
+          <div class="stat-label">누적 분</div>
+        </div>
+        <div class="stat-box green">
+          <div class="stat-icon" id="sb-t-ico">🥉</div>
+          <div class="stat-val green" id="sb-tier" style="font-size:20px;">-</div>
+          <div class="stat-label" id="sb-t-lbl">다음 티어: -분</div>
+        </div>
+      </div>
+      <p class="sb-title" style="margin-bottom:8px;">🏆 도장</p>
+      <div class="stamp-row" id="sb-stamps"></div>
+      <div style="height:16px;"></div>
+      <p class="sb-title">🔥 기술 진행률</p>
+      <div class="skill-gauge-list" id="sb-gauges"></div>
+    </aside>
+
+    <div class="panels">
+
+      <!-- ── 홈 ── -->
+      <div class="panel active" id="pn-0">
+        <div class="home-welcome">
+          <div class="wt">
+            안녕하세요, <span id="home-user-name">-</span>! 👋
+            <span id="user-title-badge" class="title-badge" style="display:none;"></span>
+          </div>
+          <div class="ws">
+            <button class="btn-title-check" onclick="openTitleInfo()">
+              <span class="bc-sub">단계별</span>
+              <span class="bc-main">📜 칭호 확인</span>
+            </button>
+            <div class="ws-msg">오늘도 챌린지 화이팅! 💪</div>
+          </div>
+        </div>
+
+        <div class="home-btns">
+          <button class="home-btn fitness" onclick="goTab(1)">
+            <span class="hb-icon">⏱️</span>
+            <div class="hb-text">
+              <div class="hb-title">줄넘기 연습 시간 기록하기</div>
+              <div class="hb-sub">스톱워치로 시간을 재거나 직접 입력</div>
+            </div>
+            <span class="hb-arrow">›</span>
+          </button>
+          <button class="home-btn skill" onclick="goTab(2)">
+            <span class="hb-icon">🏅</span>
+            <div class="hb-text">
+              <div class="hb-title">연속 성공 개수 기록하기</div>
+              <div class="hb-sub">기술별 최고 기록에 도전!</div>
+            </div>
+            <span class="hb-arrow">›</span>
+          </button>
+        </div>
+
+        <div class="card" style="margin-top:4px;">
+          <div class="card-title"><span class="em">⚡</span>내 현재 기록</div>
+          <div class="quick-stat">
+            <div class="qs-box blue">
+              <div class="qs-icon">⏱️</div>
+              <div class="qs-val blue" id="qs-min">0</div>
+              <div class="qs-label">누적 연습(분)</div>
+            </div>
+            <div class="qs-box green">
+              <div class="qs-icon" id="qs-t-ico">🥉</div>
+              <div class="qs-val green" id="qs-tier" style="font-size:22px;">-</div>
+              <div class="qs-label" id="qs-t-lbl">다음 티어: -분</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="my-goal-card">
+          <div class="mg-header">
+            <span class="mg-title" id="mg-title">🚩 월간 챌린지 목표</span>
+            <span class="mg-val" id="mg-txt">0 / 0 분</span>
+          </div>
+          <div class="mg-bar-bg">
+            <div class="mg-bar-fill" id="mg-fill" style="width:0%"></div>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center;font-weight:700;">
+            ✨ 선택한 월간 목표를 향해 달려보세요!
+          </p>
+        </div>
+      </div>
+
+      <!-- ── 체력 훈련 ── -->
+      <div class="panel" id="pn-1">
+        <div class="card">
+          <div class="card-title"><span class="em">⏱️</span>체력 훈련 기록</div>
+
+          <div class="sw-wrap">
+            <div class="sw-time" id="sw-disp">00:00</div>
+            <div class="sw-sub" id="sw-tier-hint">STOPWATCH · 꾸준히 달려서 티어를 올려봐요! 🏃‍♂️</div>
+          </div>
+
+          <div class="sw-btns">
+            <button class="sw-btn start" id="sw-start" onclick="swStart()">▶ 시작</button>
+            <button class="sw-btn stop"  id="sw-stop"  onclick="swStop()" disabled>⏹ 정지</button>
+            <button class="sw-btn reset" id="sw-reset" onclick="swReset()" disabled>↺ 초기화</button>
+          </div>
+          <button class="sw-btn save" id="sw-save" onclick="swSave()" disabled style="width:100%;">
+            💾 연습 시간 저장하기
+          </button>
+
+          <div class="divider-row"><span>📝 또는 직접 입력</span></div>
+
+          <div class="manual-row">
+            <input class="manual-input" id="man-min" type="number" min="1" max="120" placeholder="연습 시간" />
+            <span class="manual-unit">분</span>
+            <button class="btn-msave" onclick="saveManual()">저장</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="em">📋</span>오늘의 연습 기록</div>
+          <div class="log-list" id="fitness-log">
+            <div class="empty-state"><div class="em">📭</div><p>아직 기록이 없어요!</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 기술 도전 ── -->
+      <div class="panel" id="pn-2">
+        <div class="card">
+          <div class="card-title"><span class="em">🏅</span>기술 도전 기록</div>
+
+          <p style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:10px;">✅ 도전할 기술을 선택하세요!</p>
+          <div class="skill-grid" id="skill-grid"></div>
+
+          <div class="skill-empty" id="skill-empty">
+            <span class="em">👆</span>
+            위에서 도전할 기술을 골라주세요!
+          </div>
+
+          <div class="skill-action-panel" id="sap">
+            <div class="sap-top">
+              <span class="sap-name" id="sib-name">-</span>
+              <span class="sap-best" id="sib-best">🏆 최고: 0개</span>
+            </div>
+
+            <div class="sap-gauge-row">
+              <span class="sap-lv-badge" id="sib-lv">Lv.0</span>
+              <div class="sap-track"><div class="sap-fill" id="sib-gauge" style="width:0%"></div></div>
+              <span class="sap-next" id="sib-next">-</span>
+            </div>
+
+            <div class="sap-input-row">
+              <input class="sap-input" id="skill-count" type="number" min="0" max="999"
+                     placeholder="0" inputmode="numeric" />
+              <span class="sap-unit">개</span>
+              <button class="sap-submit" onclick="submitSkill()">🎯 제출!</button>
+            </div>
+
+            <p class="sap-hint" id="kp-hint">개수를 입력하고 제출 버튼을 눌러요!</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="em">🏆</span>나의 기술 최고 기록</div>
+          <div class="skill-gauge-list" id="sk-gauges"></div>
+        </div>
+      </div>
+
+      <!-- ── 현황표 ── -->
+      <div class="panel" id="pn-3">
+        <div class="card">
+          <div class="card-title"><span class="em">📊</span>줄넘기 챌린지 현황표</div>
+          <div class="stat-row">
+            <div class="stat-box blue" style="cursor:pointer;" onclick="toggleCalendar()" title="클릭하면 달력이 열려요">
+              <div class="stat-icon">⏱️</div>
+              <div class="stat-val blue" id="st-min">-</div>
+              <div class="stat-label">누적 연습(분) 📅</div>
+            </div>
+            <div class="stat-box green">
+              <div class="stat-icon" id="st-t-ico">🥉</div>
+              <div class="stat-val green" id="st-tier" style="font-size:22px;">-</div>
+              <div class="stat-label" id="st-t-lbl">다음 티어: -분</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <p style="font-size:14px;font-weight:900;color:var(--text);">🏆 도장 모음</p>
+            <button class="btn-stamp-info" onclick="openStampInfo()">🎖️ 기준 보기</button>
+          </div>
+          <div class="stamp-row" id="st-stamps"></div>
+        </div>
+
+        <div id="cal-section" style="display:none;">
+          <div class="card">
+            <div class="card-title"><span class="em">📅</span>날짜별 연습 시간</div>
+            <div class="cal-wrap">
+              <div class="cal-nav">
+                <button class="btn-cal-nav" onclick="calPrev()">‹</button>
+                <span id="cal-month-label">로딩중...</span>
+                <button class="btn-cal-nav" onclick="calNext()">›</button>
+              </div>
+              <div class="cal-grid" id="cal-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="em">🔥</span>현재 기술 최고 기록</div>
+          <div class="skill-gauge-list" id="st-gauges"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="em">📈</span>기술 성장 그래프</div>
+          <p style="font-size:13px;color:var(--muted);font-weight:700;margin-bottom:12px;">전체 기간 동안 날짜별 기술 최고 기록을 보여줍니다.</p>
+          <div class="chart-container">
+            <canvas id="skill-chart"></canvas>
+            <div class="chart-empty" id="chart-empty" style="display:none;">📭 아직 기술 기록이 없어요!<br>기술 도전 탭에서 기록해 보세요.</div>
+          </div>
+          <div class="chart-legend" id="chart-legend"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="bnav-item active" id="bn-0" onclick="goTab(0)"><span class="bi">🏠</span>홈</button>
+    <button class="bnav-item"        id="bn-1" onclick="goTab(1)"><span class="bi">⏱️</span>체력훈련</button>
+    <button class="bnav-item"        id="bn-2" onclick="goTab(2)"><span class="bi">🏅</span>기술도전</button>
+    <button class="bnav-item"        id="bn-3" onclick="goTab(3)"><span class="bi">📊</span>현황표</button>
+  </nav>
+</div>
+
+<!-- 도장 안내 모달 -->
+<div class="info-modal" id="stamp-modal">
+  <div class="info-card">
+    <h2>🎖️ 체력 티어 & 도장 시스템</h2>
+    <ul id="stamp-tier-list" style="margin-bottom:12px;"></ul>
+    <p style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:18px;">꾸준히 연습해서 <strong>최고 티어</strong>에 도전하세요! 🔥</p>
+    <button class="btn-info-close" onclick="closeStampInfo()">✅ 화이팅!</button>
+  </div>
+</div>
+
+<!-- 월간 챌린지 선택 모달 -->
+<div class="info-modal" id="challenge-modal">
+  <div class="info-card challenge-modal-card" style="max-width:455px;padding:28px 22px;">
+    <h2 style="font-size:22px;margin-bottom:14px;">📅 이번 달 목표 선택하기</h2>
+    <p style="font-weight:900;color:var(--text);font-size:14px;margin-bottom:16px;">자신의 체력에 맞는 챌린지를 선택해 보세요!<br>한 달 동안 꾸준히 연습하는 것이 목표예요.</p>
+
+    <div id="challenge-buttons-container" style="display:flex;flex-direction:column;gap:12px;"></div>
+
+    <p style="font-size:15px;color:var(--red);margin-top:18px;margin-bottom:0;text-align:center;font-weight:900;">
+      ‼️ 한 번 선택하면 이번 달은 변경할 수 없어요!
+    </p>
+  </div>
+</div>
+
+<!-- 이번 달 챌린지 응원 모달 -->
+<div class="info-modal" id="challenge-info-modal">
+  <div class="lu-card" style="border-color:var(--green);max-width:400px;">
+    <div class="lu-emoji" id="ci-emoji">🌳</div>
+    <div class="lu-title" id="ci-title">이번 달 나무 챌린지!</div>
+    <div class="lu-desc"  id="ci-desc">목표인 400분까지 열심히 달려봐요! 💪</div>
+    <p style="font-size:13px;color:var(--muted);margin-top:10px;">✨ 3초 후에 자동으로 닫힙니다 ✨</p>
+  </div>
+</div>
+
+<div class="info-modal" id="title-modal">
+  <div class="info-card">
+    <h2>📜 대규모 누적 보상 (칭호)</h2>
+    <ul style="margin-bottom:12px;">
+      <li><span class="em">🌱</span><strong>~ 99분:</strong> 줄넘기 새싹 (시작이 반이에요!)</li>
+      <li><span class="em">🐣</span><strong>누적 100분:</strong> 줄넘기 병아리</li>
+      <li><span class="em">🏃‍♂️</span><strong>누적 500분:</strong> 동네 줄넘기 대장</li>
+      <li><span class="em">🦸‍♂️</span><strong>누적 1,000분:</strong> 줄넘기 히어로</li>
+      <li><span class="em">👑</span><strong>누적 3,000분:</strong> 전설의 줄넘기 마스터</li>
+    </ul>
+    <p style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:18px;">꾸준히 시간을 모아 전설의 마스터에 도전하세요! ✨</p>
+    <button class="btn-info-close" onclick="closeTitleInfo()">✅ 확인했어요!</button>
+  </div>
+</div>
+
+<!-- 커스텀 확인 모달 -->
+<div id="confirm-modal">
+  <div class="confirm-card">
+    <div class="confirm-emoji" id="cf-emoji">🌿</div>
+    <div class="confirm-title" id="cf-title">새싹 챌린지</div>
+    <div class="confirm-msg" id="cf-msg">목표 300분으로 도전할게요!</div>
+    <div class="confirm-warn">⚠️ 한 번 선택하면 이번 달은 변경할 수 없어요!</div>
+    <div class="confirm-btns">
+      <button class="btn-confirm-cancel" id="cf-cancel">취소</button>
+      <button class="btn-confirm-ok" id="cf-ok">✅ 시작할게요!</button>
+    </div>
+  </div>
+</div>
+<script>
+/* ══════════════════════════════════════════
+   앱 식별자 / localStorage 키
+══════════════════════════════════════════ */
+const APP_ID = '줄넘기챌린지';
+const LS_EXEC_KEY = APP_ID + ':execUrl';
+const PROGRESS_PREFIX = 'progress:' + APP_ID + ':';
+
+/* ══════════════════════════════════════════
+   모드 판별
+   - studentLink: 학생용 #c= 링크로 접속 → 선생님 설정 DOM 미렌더링
+   - linked: 브라우저에 저장된 주소로 접속 → 선생님 설정 보임
+   - demo: 둘 다 없음 → 학생1~30 체험
+══════════════════════════════════════════ */
+let APP_MODE = 'demo';
+let execUrl = '';
+
+function detectMode() {
+  // 1) 학생 링크 (#c=...) 우선
+  const hash = window.location.hash || '';
+  const m = hash.match(/[#&]c=([^&]+)/);
+  if (m && m[1]) {
+    try {
+      const decoded = decodeURIComponent(m[1]);
+      if (/^https:\/\//.test(decoded)) {
+        execUrl = decoded;
+        APP_MODE = 'studentLink';
+        return;
+      }
+    } catch(e) {}
+  }
+  // 2) localStorage 저장된 주소
+  try {
+    const saved = localStorage.getItem(LS_EXEC_KEY) || '';
+    if (saved && /^https:\/\//.test(saved)) {
+      execUrl = saved;
+      APP_MODE = 'linked';
+      return;
+    }
+  } catch(e) {}
+  // 3) 데모
+  execUrl = '';
+  APP_MODE = 'demo';
+}
+
+/* 학생 링크 모드면 [data-teacher-only] 요소를 DOM에서 완전히 제거 */
+function pruneTeacherDom() {
+  if (APP_MODE !== 'studentLink') return;
+  document.querySelectorAll('[data-teacher-only]').forEach(function(el){
+    el.parentNode && el.parentNode.removeChild(el);
+  });
+}
+
+/* 모드 칩 표시 */
+function renderModeChip() {
+  const box = el('mode-chip-box');
+  if (!box) return;
+  if (APP_MODE === 'demo') {
+    box.innerHTML = '<span class="mode-chip demo">🎯 체험 모드</span>';
+  } else if (APP_MODE === 'linked') {
+    box.innerHTML = '<span class="mode-chip linked">✅ 우리 반 시트에 연결됨</span>';
+  } else if (APP_MODE === 'studentLink') {
+    box.innerHTML = '<span class="mode-chip linked">✅ 우리 반 줄넘기 챌린지</span>';
+  }
+}
+
+/* ══════════════════════════════════════════
+   서버 통신 (시트와의 데이터 통신)
+   - 데모 모드: 로컬 데이터로 시뮬레이션
+   - 연결 모드: 시트 통신
+══════════════════════════════════════════ */
+function serverCall(action, params) {
+  if (APP_MODE === 'demo') {
+    return demoHandle(action, params || {});
+  }
+  return remoteCall(action, params || {});
+}
+
+function remoteCall(action, params) {
+  return new Promise(function(resolve, reject){
+    if (!execUrl) {
+      reject(new Error('연결된 시트 주소가 없습니다.'));
+      return;
+    }
+    const cbName = '__sc_' + Date.now() + '_' + Math.floor(Math.random() * 1000000);
+    let done = false;
+    const cleanup = function() {
+      try { delete window[cbName]; } catch(e) { window[cbName] = undefined; }
+      if (script && script.parentNode) script.parentNode.removeChild(script);
+      if (timer) clearTimeout(timer);
+    };
+    window[cbName] = function(data) {
+      if (done) return;
+      done = true;
+      cleanup();
+      resolve(data);
+    };
+    const payload = encodeURIComponent(JSON.stringify(params || {}));
+    const sep = execUrl.indexOf('?') >= 0 ? '&' : '?';
+    const url = execUrl + sep +
+                'action=' + encodeURIComponent(action) +
+                '&callback=' + cbName +
+                '&p=' + payload +
+                '&_t=' + Date.now();
+    const script = document.createElement('script');
+    script.src = url;
+    script.async = true;
+    script.onerror = function(){
+      if (done) return;
+      done = true;
+      cleanup();
+      reject(new Error('통신 실패 — 주소를 확인해 주세요.'));
+    };
+    document.head.appendChild(script);
+    const timer = setTimeout(function(){
+      if (done) return;
+      done = true;
+      cleanup();
+      reject(new Error('응답 시간이 초과되었습니다.'));
+    }, 12000);
+  });
+}
+
+/* ══════════════════════════════════════════
+   데모 모드 — 로컬 가짜 백엔드
+   - 학생1~학생30
+   - 모든 데이터는 localStorage에 학생별로 저장
+   - 진행 키: progress:줄넘기챌린지:<번호>
+══════════════════════════════════════════ */
+function _demoStudents() {
+  const arr = [];
+  for (let n = 1; n <= 30; n++) {
+    arr.push({ num: String(n), name: '학생' + n });
+  }
+  return arr;
+}
+
+function _demoLoadProgress(num) {
+  try {
+    const raw = localStorage.getItem(PROGRESS_PREFIX + num);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch(e) { return null; }
+}
+
+function _demoSaveProgress(num, data) {
+  try {
+    localStorage.setItem(PROGRESS_PREFIX + num, JSON.stringify(data));
+  } catch(e) {}
+}
+
+function _demoEmptyProgress() {
+  return {
+    totalMinutes: 0,
+    skillRecord: { 모아뛰기:0, 번갈아뛰기:0, 한발뛰기:0, 뒤로뛰기:0, 엇걸어뛰기:0, 이중뛰기:0 },
+    challenge: '',
+    challengeMonth: '',
+    monthlyMins: 0,
+    monthKey: '',
+    logs: [] // { ts, type, detail }
+  };
+}
+
+function _demoConfig() {
+  return {
+    classGoal: 10000,
+    skills: {
+      '모아뛰기':   { active:true, perLevel:20, maxCount:200, maxLevel:10, icon:'🦘' },
+      '번갈아뛰기': { active:true, perLevel:20, maxCount:200, maxLevel:10, icon:'🔄' },
+      '한발뛰기':   { active:true, perLevel:10, maxCount:100, maxLevel:10, icon:'🦵' },
+      '뒤로뛰기':   { active:true, perLevel:10, maxCount:100, maxLevel:10, icon:'↩️' },
+      '엇걸어뛰기': { active:true, perLevel:5,  maxCount:50,  maxLevel:10, icon:'✖️' },
+      '이중뛰기':   { active:true, perLevel:1,  maxCount:10,  maxLevel:10, icon:'⚡' },
+    },
+    skillOrder: ['모아뛰기','번갈아뛰기','한발뛰기','뒤로뛰기','엇걸어뛰기','이중뛰기'],
+    challenges: {
+      '씨앗': { active:true, goal:200, icon:'🌱' },
+      '새싹': { active:true, goal:300, icon:'🌿' },
+      '나무': { active:true, goal:400, icon:'🌳' },
+      '숲':   { active:true, goal:500, icon:'🌲' },
+    },
+    challengeOrder: ['씨앗','새싹','나무','숲'],
+    tiers: [
+      { name:'브론즈', active:true, minMins:0,   maxMins:99,    stampMins:10, icon:'🥉' },
+      { name:'실버',   active:true, minMins:100, maxMins:299,   stampMins:20, icon:'🥈' },
+      { name:'골드',   active:true, minMins:300, maxMins:99999, stampMins:30, icon:'🥇' },
+    ],
+  };
+}
+
+function _demoClassStats() {
+  // 데모는 학급 합계가 의미 없으므로, 본인의 누적만 반영
+  let total = 0;
+  for (let n = 1; n <= 30; n++) {
+    const p = _demoLoadProgress(String(n));
+    if (p) total += (p.totalMinutes || 0);
+  }
+  return { classTotalMins: Math.round(total * 10) / 10, classGoal: 10000 };
+}
+
+function _demoCurMonthKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth() + 1);
+}
+
+function _demoMonthlyMins(p) {
+  const cur = _demoCurMonthKey();
+  if (!p || !p.logs) return 0;
+  let m = 0;
+  p.logs.forEach(function(l){
+    if (l.type !== '체력') return;
+    const t = new Date(l.ts);
+    const k = t.getFullYear() + '-' + (t.getMonth() + 1);
+    if (k !== cur) return;
+    const mm = String(l.detail || '').match(/([\d.]+)분/);
+    if (mm) m += parseFloat(mm[1]);
+  });
+  return Math.round(m * 10) / 10;
+}
+
+function demoHandle(action, p) {
+  return new Promise(function(resolve){
+    // 약간의 지연으로 비동기 느낌
+    setTimeout(function(){
+      try {
+        const res = _demoDispatch(action, p);
+        resolve(res);
+      } catch(err) {
+        resolve({ success: false, error: err.message });
+      }
+    }, 60);
+  });
+}
+
+function _demoDispatch(action, p) {
+  if (action === 'getStudentList') {
+    return { success: true, students: _demoStudents() };
+  }
+  if (action === 'verifyLogin') {
+    // 데모는 비밀번호 검사 없음 (체험 모드)
+    const num = String(p.num);
+    let prog = _demoLoadProgress(num) || _demoEmptyProgress();
+    prog.monthlyMins = _demoMonthlyMins(prog);
+    return {
+      success: true,
+      userInfo: {
+        num: num,
+        name: '학생' + num,
+        totalMinutes: prog.totalMinutes || 0,
+        challenge: prog.challenge || '',
+        challengeMonth: prog.challengeMonth || '',
+      },
+      skillRecord: prog.skillRecord || _demoEmptyProgress().skillRecord,
+      config: _demoConfig(),
+      classStats: _demoClassStats(),
+      monthlyMins: prog.monthlyMins || 0,
+    };
+  }
+  if (action === 'saveTimeLog') {
+    const num = String(p.num);
+    const mins = parseFloat(p.minutes);
+    if (isNaN(mins) || mins <= 0) return { success:false, error:'유효하지 않은 시간입니다.' };
+    if (mins > 120) return { success:false, error:'한 번에 120분까지만 저장할 수 있어요.' };
+    const r = Math.round(mins * 10) / 10;
+    const prog = _demoLoadProgress(num) || _demoEmptyProgress();
+    const prev = prog.totalMinutes || 0;
+    prog.totalMinutes = Math.round((prev + r) * 10) / 10;
+    prog.logs = prog.logs || [];
+    prog.logs.push({ ts: new Date().toISOString(), type: '체력', detail: r + '분' });
+    _demoSaveProgress(num, prog);
+    const monthlyMins = _demoMonthlyMins(prog);
+    return {
+      success: true,
+      newTotalMinutes: prog.totalMinutes,
+      prevTotalMinutes: prev,
+      classStats: _demoClassStats(),
+      monthlyMins: monthlyMins,
+    };
+  }
+  if (action === 'updateSkillRecord') {
+    const num = String(p.num);
+    const skillName = p.skillName;
+    const cnt = parseInt(p.count);
+    if (isNaN(cnt) || cnt < 0) return { success:false, error:'유효하지 않은 개수입니다.' };
+    if (cnt > 999) return { success:false, error:'한 번에 999개까지만 입력할 수 있어요.' };
+    const cfg = _demoConfig();
+    const sk = cfg.skills[skillName];
+    if (!sk) return { success:false, error:'알 수 없는 기술입니다.' };
+    const prog = _demoLoadProgress(num) || _demoEmptyProgress();
+    if (!prog.skillRecord) prog.skillRecord = _demoEmptyProgress().skillRecord;
+    const prevBest = prog.skillRecord[skillName] || 0;
+    const isNew = cnt > prevBest;
+    const effective = Math.min(cnt, sk.maxCount);
+    prog.logs = prog.logs || [];
+    if (isNew) {
+      prog.skillRecord[skillName] = effective;
+      prog.logs.push({ ts: new Date().toISOString(), type: '기술', detail: skillName + ' ' + cnt + '개' });
+      _demoSaveProgress(num, prog);
+      const prevLevel = Math.floor(prevBest / sk.perLevel);
+      const newLevel  = Math.min(Math.floor(effective / sk.perLevel), sk.maxLevel);
+      return {
+        success:true, isNewRecord:true,
+        prevBest:prevBest, newBest:effective,
+        newLevel:newLevel, prevLevel:prevLevel,
+        leveledUp: newLevel > prevLevel,
+        levelsGained: newLevel - prevLevel,
+      };
+    } else {
+      prog.logs.push({ ts: new Date().toISOString(), type: '기술', detail: skillName + ' ' + cnt + '개(미갱신)' });
+      _demoSaveProgress(num, prog);
+      const curLv = Math.min(Math.floor(prevBest / sk.perLevel), sk.maxLevel);
+      return {
+        success:true, isNewRecord:false,
+        prevBest:prevBest, newBest:prevBest,
+        newLevel:curLv, leveledUp:false,
+      };
+    }
+  }
+  if (action === 'getStudentLogs') {
+    const num = String(p.num);
+    const prog = _demoLoadProgress(num) || _demoEmptyProgress();
+    const logs = (prog.logs || []).map(function(l){
+      const d = new Date(l.ts);
+      const dateStr = d.getFullYear() + '-' +
+                      String(d.getMonth()+1).padStart(2,'0') + '-' +
+                      String(d.getDate()).padStart(2,'0');
+      return { date: dateStr, type: l.type, detail: l.detail };
+    }).sort(function(a,b){ return a.date.localeCompare(b.date); });
+    return { success:true, logs: logs };
+  }
+  if (action === 'saveMonthlyChallenge') {
+    const num = String(p.num);
+    const t   = p.challengeType;
+    const cfg = _demoConfig();
+    if (!cfg.challenges[t]) return { success:false, error:'알 수 없는 챌린지입니다.' };
+    const prog = _demoLoadProgress(num) || _demoEmptyProgress();
+    const cur = _demoCurMonthKey();
+    if (prog.challengeMonth === cur && prog.challenge) {
+      return { success:false, error:'이미 이번 달 챌린지를 선택했어요. 다음 달에 다시 선택할 수 있어요.' };
+    }
+    prog.challenge = t;
+    prog.challengeMonth = cur;
+    _demoSaveProgress(num, prog);
+    return { success:true, challenge:t, month:cur };
+  }
+  if (action === 'ping') {
+    return { success:true, sig:'DEMO', sheetName:'(체험 모드)', ts:new Date().toISOString() };
+  }
+  return { success:false, error:'알 수 없는 요청: ' + action };
+}
+
+/* ══════════════════════════════════════════
+   선생님 설정 (시작 버튼 아래)
+══════════════════════════════════════════ */
+function toggleTeacherPanel() {
+  const panel = el('teacher-panel');
+  const btn = el('btn-tt');
+  if (!panel || !btn) return;
+  const open = panel.classList.toggle('show');
+  btn.classList.toggle('open', open);
+  if (open) renderTeacherPanel();
+}
+
+function renderTeacherPanel() {
+  const inp = el('exec-input');
+  const statusBox = el('conn-status');
+  const shareZone = el('share-zone');
+  const disconnectBtn = el('btn-disconnect');
+
+  if (APP_MODE === 'linked' && execUrl) {
+    inp.value = execUrl;
+    statusBox.className = 'conn-status ok';
+    statusBox.textContent = '✅ 우리 반 시트에 연결되어 있어요.';
+    disconnectBtn.style.display = 'inline-block';
+    showShareLink();
+  } else {
+    inp.value = '';
+    statusBox.className = 'conn-status';
+    statusBox.style.display = 'none';
+    disconnectBtn.style.display = 'none';
+    shareZone.classList.remove('show');
+  }
+}
+
+function showShareLink() {
+  const shareZone = el('share-zone');
+  const box = el('share-link');
+  const base = window.location.origin + window.location.pathname;
+  const link = base + '#c=' + encodeURIComponent(execUrl);
+  box.textContent = link;
+  shareZone.classList.add('show');
+}
+
+function doConnect() {
+  const inp = el('exec-input');
+  const url = inp.value.trim();
+  const statusBox = el('conn-status');
+
+  if (!url) {
+    statusBox.className = 'conn-status err';
+    statusBox.textContent = '⚠️ 주소를 입력해 주세요.';
+    return;
+  }
+  if (!/^https:\/\/.*\/exec(\?|$)/.test(url) && !/^https:\/\//.test(url)) {
+    statusBox.className = 'conn-status err';
+    statusBox.textContent = '⚠️ 올바른 형식의 주소가 아닙니다. (".../exec"로 끝나야 합니다)';
+    return;
+  }
+
+  statusBox.className = 'conn-status';
+  statusBox.style.display = 'block';
+  statusBox.textContent = '⏳ 연결 확인 중...';
+
+  const btn = el('btn-connect');
+  btn.disabled = true;
+
+  const oldExec = execUrl;
+  const oldMode = APP_MODE;
+  execUrl = url;
+  APP_MODE = 'linked';
+
+  remoteCall('ping', {})
+    .then(function(res){
+      if (!res || !res.success) {
+        execUrl = oldExec;
+        APP_MODE = oldMode;
+        statusBox.className = 'conn-status err';
+        statusBox.textContent = '⚠️ 연결되지 않았어요. 주소를 확인해 주세요.';
+        btn.disabled = false;
+        return;
+      }
+      try { localStorage.setItem(LS_EXEC_KEY, url); } catch(e) {}
+      statusBox.className = 'conn-status ok';
+      statusBox.textContent = '✅ 연결 성공! (' + (res.sheetName || '시트') + ')';
+      el('btn-disconnect').style.display = 'inline-block';
+      showShareLink();
+      btn.disabled = false;
+      // 즉시 학생 명단 새로고침 (새로고침 없이 데모→연결 전환)
+      renderModeChip();
+      loadStudents();
+    })
+    ['catch'](function(err){
+      execUrl = oldExec;
+      APP_MODE = oldMode;
+      statusBox.className = 'conn-status err';
+      statusBox.textContent = '⚠️ ' + (err.message || '연결 실패');
+      btn.disabled = false;
+    });
+}
+
+function doDisconnect() {
+  if (!confirm('우리 반 시트 연결을 해제할까요?\n\n해제하면 체험 모드로 돌아갑니다.')) return;
+  try { localStorage.removeItem(LS_EXEC_KEY); } catch(e) {}
+  execUrl = '';
+  APP_MODE = 'demo';
+  renderModeChip();
+  renderTeacherPanel();
+  loadStudents();
+  toast('체험 모드로 전환되었어요.', 's');
+}
+
+function copyShareLink() {
+  const box = el('share-link');
+  if (!box) return;
+  const txt = box.textContent;
+  if (!txt) return;
+  // navigator.clipboard 시도
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function(){
+      toast('📋 학생용 주소를 복사했어요!', 's');
+    })['catch'](function(){
+      _fallbackCopy(txt);
+    });
+  } else {
+    _fallbackCopy(txt);
+  }
+}
+
+function _fallbackCopy(txt) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast('📋 학생용 주소를 복사했어요!', 's');
+  } catch(e) {
+    toast('복사에 실패했어요. 직접 선택해 복사해 주세요.', 'e');
+  }
+}
+
+/* ══════════════════════════════════════════
+   자체 캔버스 라인 차트 (Chart.js 대체)
+══════════════════════════════════════════ */
+function drawLineChart(canvas, labels, datasets) {
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.floor(rect.width * dpr);
+  canvas.height = Math.floor(rect.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const W = rect.width, H = rect.height;
+  const padL = 38, padR = 16, padT = 12, padB = 36;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+  ctx.clearRect(0, 0, W, H);
+
+  const n = labels.length;
+  if (n === 0 || datasets.length === 0) return;
+
+  // 최대값
+  let maxVal = 0;
+  datasets.forEach(function(ds){
+    ds.data.forEach(function(v){
+      if (v != null && !isNaN(v) && v > maxVal) maxVal = v;
+    });
+  });
+  if (maxVal === 0) maxVal = 10;
+  // 깔끔한 라운드값
+  const niceMax = (function(){
+    const exp = Math.pow(10, Math.floor(Math.log10(maxVal)));
+    const m = maxVal / exp;
+    let nm;
+    if (m <= 1) nm = 1;
+    else if (m <= 2) nm = 2;
+    else if (m <= 5) nm = 5;
+    else nm = 10;
+    return nm * exp;
+  })();
+
+  // 격자 + Y축 라벨
+  ctx.strokeStyle = '#eef2f9';
+  ctx.lineWidth = 1;
+  ctx.font = '10px "Noto Sans KR", sans-serif';
+  ctx.fillStyle = '#6b7a99';
+  ctx.textAlign = 'right';
+  const yTicks = 4;
+  for (let i = 0; i <= yTicks; i++) {
+    const y = padT + innerH - (innerH * i / yTicks);
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(padL + innerW, y);
+    ctx.stroke();
+    const v = Math.round(niceMax * i / yTicks);
+    ctx.fillText(String(v), padL - 5, y + 3);
+  }
+
+  // X축 라벨
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#6b7a99';
+  const xStep = n > 1 ? innerW / (n - 1) : 0;
+  // 라벨 개수가 너무 많으면 간격 두기
+  const labelStep = n > 14 ? Math.ceil(n / 8) : 1;
+  for (let i = 0; i < n; i++) {
+    if (i % labelStep !== 0 && i !== n - 1) continue;
+    const x = padL + xStep * i;
+    ctx.fillText(labels[i], x, padT + innerH + 14);
+  }
+
+  // 데이터셋 그리기
+  datasets.forEach(function(ds){
+    if (!ds.data || ds.data.length === 0) return;
+    ctx.strokeStyle = ds.color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    let started = false;
+    let lastX = -1, lastY = -1;
+    ds.data.forEach(function(v, i){
+      if (v == null || isNaN(v)) return;
+      const x = padL + xStep * i;
+      const y = padT + innerH - (v / niceMax) * innerH;
+      if (!started) { ctx.moveTo(x, y); started = true; }
+      else ctx.lineTo(x, y);
+      lastX = x; lastY = y;
+    });
+    if (started) ctx.stroke();
+
+    // 포인트
+    ctx.fillStyle = ds.color;
+    ds.data.forEach(function(v, i){
+      if (v == null || isNaN(v)) return;
+      const x = padL + xStep * i;
+      const y = padT + innerH - (v / niceMax) * innerH;
+      ctx.beginPath();
+      ctx.arc(x, y, 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  });
+}
+
+function renderChartLegend(containerId, datasets) {
+  const wrap = el(containerId);
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  datasets.forEach(function(ds){
+    const span = document.createElement('span');
+    span.className = 'chart-legend-item';
+    span.innerHTML = '<span class="chart-legend-dot" style="background:' + ds.color + '"></span>' + ds.label;
+    wrap.appendChild(span);
+  });
+}
+
+/* ══════════════════════════════════════════
+   시각 메타데이터 (색상)
+══════════════════════════════════════════ */
+const SKILL_VISUAL = {
+  '모아뛰기':   { bg:'linear-gradient(135deg,#e3f2fd,#90caf9)', color:'#1976D2' },
+  '번갈아뛰기': { bg:'linear-gradient(135deg,#e8f5e9,#a5d6a7)', color:'#43A047' },
+  '한발뛰기':   { bg:'linear-gradient(135deg,#fff8e1,#ffe082)', color:'#F9A825' },
+  '뒤로뛰기':   { bg:'linear-gradient(135deg,#ffebee,#ef9a9a)', color:'#E53935' },
+  '엇걸어뛰기': { bg:'linear-gradient(135deg,#f3e5f5,#ce93d8)', color:'#8E24AA' },
+  '이중뛰기':   { bg:'linear-gradient(135deg,#fce4ec,#f8bbd0)', color:'#D81B60' },
+};
+const CHALLENGE_VISUAL = {
+  '씨앗': { bg:'#f1f8e9', border:'#66bb6a', titleColor:'#2e7d32', subColor:'#558b2f',
+           desc:'기초부터 튼튼히!', mgFill:'linear-gradient(90deg,#81c784,#a5d6a7)' },
+  '새싹': { bg:'#e8f5e9', border:'#43a047', titleColor:'#1b5e20', subColor:'#2e7d32',
+           desc:'꾸준함의 힘!',     mgFill:'linear-gradient(90deg,#4caf50,#81c784)' },
+  '나무': { bg:'#e0f2f1', border:'#00695c', titleColor:'#004d40', subColor:'#00695c',
+           desc:'강철 체력 도전!',  mgFill:'linear-gradient(90deg,#2e7d32,#4caf50)' },
+  '숲':   { bg:'#f1f8e9', border:'#1b5e20', titleColor:'#1b5e20', subColor:'#0a3d0e',
+           desc:'진정한 마스터!',   mgFill:'linear-gradient(90deg,#1b5e20,#2e7d32)' },
+};
+const TIER_VISUAL = {
+  '브론즈': { stampCls:'bronze' },
+  '실버':   { stampCls:'silver' },
+  '골드':   { stampCls:'gold' },
+};
+const DEFAULT_FALLBACK = {
+  skills: {
+    '모아뛰기':   { active:true, icon:'🦘', perLevel:20, maxCount:200, maxLevel:10 },
+    '번갈아뛰기': { active:true, icon:'🔄', perLevel:20, maxCount:200, maxLevel:10 },
+    '한발뛰기':   { active:true, icon:'🦵', perLevel:10, maxCount:100, maxLevel:10 },
+    '뒤로뛰기':   { active:true, icon:'↩️', perLevel:10, maxCount:100, maxLevel:10 },
+    '엇걸어뛰기': { active:true, icon:'✖️', perLevel:5,  maxCount:50,  maxLevel:10 },
+    '이중뛰기':   { active:true, icon:'⚡', perLevel:1,  maxCount:10,  maxLevel:10 },
+  },
+  skillOrder: ['모아뛰기','번갈아뛰기','한발뛰기','뒤로뛰기','엇걸어뛰기','이중뛰기'],
+  challenges: {
+    '씨앗': { active:true, goal:200, icon:'🌱' },
+    '새싹': { active:true, goal:300, icon:'🌿' },
+    '나무': { active:true, goal:400, icon:'🌳' },
+    '숲':   { active:true, goal:500, icon:'🌲' },
+  },
+  challengeOrder: ['씨앗','새싹','나무','숲'],
+  tiers: [
+    { name:'브론즈', active:true, minMins:0,   maxMins:99,    stampMins:10, icon:'🥉' },
+    { name:'실버',   active:true, minMins:100, maxMins:299,   stampMins:20, icon:'🥈' },
+    { name:'골드',   active:true, minMins:300, maxMins:99999, stampMins:30, icon:'🥇' },
+  ],
+};
+let SKILLS = {};
+let SKILL_KEYS = [];
+let CHALLENGES = {};
+let CHALLENGE_KEYS = [];
+let TIERS = [];
+
+function applyConfig(cfg) {
+  if (!cfg) cfg = DEFAULT_FALLBACK;
+  const skillOrder = (cfg.skillOrder && cfg.skillOrder.length)
+    ? cfg.skillOrder
+    : Object.keys(cfg.skills || {});
+  SKILLS = {}; SKILL_KEYS = [];
+  skillOrder.forEach(function(name){
+    const s = (cfg.skills || {})[name];
+    if (!s || !s.active) return;
+    const v = SKILL_VISUAL[name] || { bg:'linear-gradient(135deg,#e0e0e0,#bdbdbd)', color:'#616161' };
+    SKILLS[name] = {
+      emoji: s.icon || '🏅',
+      perLevel: s.perLevel,
+      max: s.maxCount,
+      maxLv: s.maxLevel,
+      bg: v.bg,
+      color: v.color,
+    };
+    SKILL_KEYS.push(name);
+  });
+  const chOrder = (cfg.challengeOrder && cfg.challengeOrder.length)
+    ? cfg.challengeOrder
+    : Object.keys(cfg.challenges || {});
+  CHALLENGES = {}; CHALLENGE_KEYS = [];
+  chOrder.forEach(function(name){
+    const c = (cfg.challenges || {})[name];
+    if (!c || !c.active) return;
+    const v = CHALLENGE_VISUAL[name] || {
+      bg:'#e8f5e9', border:'#43a047', titleColor:'#1b5e20', subColor:'#2e7d32',
+      desc:'', mgFill:'linear-gradient(90deg,#81c784,#a5d6a7)'
+    };
+    CHALLENGES[name] = {
+      emoji: c.icon || '🌱',
+      goal: c.goal,
+      desc: v.desc,
+      bg: v.bg, border: v.border,
+      titleColor: v.titleColor, subColor: v.subColor,
+      mgFill: v.mgFill,
+    };
+    CHALLENGE_KEYS.push(name);
+  });
+  TIERS = (cfg.tiers || []).filter(function(t){ return t.active; })
+                           .slice()
+                           .sort(function(a,b){ return a.minMins - b.minMins; });
+}
+
+/* ══════════════════════════════════════════
+   전역 상태
+══════════════════════════════════════════ */
+let user = null;
+let skillRec = {};
+let selSkill = null;
+let studentList = [];
+let classStats = null;
+let monthlyMins = 0;
+let statsLoaded = false;
+let allLogs = [];
+let calYear, calMonth;
+let swTimer = null, swSec = 0, swOn = false;
+let fitnessLogs = [];
+
+/* ══════════════════════════════════════════
+   초기화
+══════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', function(){
+  detectMode();
+  pruneTeacherDom();
+  renderModeChip();
+  applyConfig(DEFAULT_FALLBACK);
+  loadStudents();
+});
+
+function buildSkillGrid() {
+  const g = el('skill-grid');
+  g.innerHTML = '';
+  SKILL_KEYS.forEach(function(k){
+    const s = SKILLS[k];
+    const btn = document.createElement('button');
+    btn.className = 'skill-card';
+    btn.id = 'sc-' + k;
+    btn.style.background = s.bg;
+    btn.style.color = s.color;
+    btn.innerHTML = '<span class="sc-emoji">' + s.emoji + '</span>' +
+                    '<div class="sc-name">' + k + '</div>' +
+                    '<div class="sc-rule">' + s.perLevel + '개 = 1레벨</div>';
+    btn.onclick = function(){ pickSkill(k); };
+    g.appendChild(btn);
+  });
+}
+
+function buildChallengeModal() {
+  const container = el('challenge-buttons-container');
+  if (!container) return;
+  container.innerHTML = '';
+  if (CHALLENGE_KEYS.length === 0) {
+    container.innerHTML = '<p style="color:var(--muted);text-align:center;padding:20px;">현재 선택 가능한 챌린지가 없어요.</p>';
+    return;
+  }
+  CHALLENGE_KEYS.forEach(function(name){
+    const c = CHALLENGES[name];
+    const btn = document.createElement('button');
+    btn.className = 'home-btn';
+    btn.style.background = c.bg;
+    btn.style.border = '4px solid ' + c.border;
+    btn.innerHTML =
+      '<span class="hb-icon">' + c.emoji + '</span>' +
+      '<div class="hb-text">' +
+        '<div class="hb-title" style="color:' + c.titleColor + ';">' + name + ' 챌린지</div>' +
+        '<div class="hb-sub"   style="color:' + c.subColor   + ';">' + c.desc + ' 한 달 ' + c.goal + '분 목표!</div>' +
+      '</div>';
+    btn.onclick = function(){ pickMonthlyChallenge(name); };
+    container.appendChild(btn);
+  });
+}
+
+function loadStudents() {
+  showSpin();
+  serverCall('getStudentList', {})
+    .then(function(res){
+      hideSpin();
+      const sel = el('stu-sel');
+      if (!res || !res.success) {
+        sel.innerHTML = '<option value="">⚠️ 목록 오류</option>';
+        toast('학생 목록을 불러오지 못했어요.', 'e');
+        return;
+      }
+      studentList = res.students;
+      sel.innerHTML = '<option value="">학생 이름을 선택하세요 ▼</option>';
+      res.students.forEach(function(s){
+        const o = document.createElement('option');
+        o.value = s.num;
+        o.textContent = s.name;
+        sel.appendChild(o);
+      });
+      // 데모 모드 안내
+      const info = el('login-info');
+      if (APP_MODE === 'demo') {
+        info.style.display = 'block';
+        info.innerHTML = '🎯 <strong>체험 모드</strong>입니다. 비밀번호 없이 자유롭게 사용해 볼 수 있고,<br>입력한 내용은 이 기기에만 저장돼요.';
+      } else {
+        info.style.display = 'none';
+        info.innerHTML = '';
+      }
+    })
+    ['catch'](function(err){
+      hideSpin();
+      const sel = el('stu-sel');
+      sel.innerHTML = '<option value="">⚠️ 통신 오류</option>';
+      toast('서버 오류: ' + err.message, 'e');
+    });
+}
+
+/* ══════════════════════════════════════════
+   로그인
+══════════════════════════════════════════ */
+function onStudentChange() {
+  const num = el('stu-sel').value;
+  const pwGroup = el('pw-group');
+  const loginBtn = el('login-btn');
+  const errBox = el('login-err');
+  errBox.style.display = 'none';
+
+  if (num) {
+    // 데모 모드는 비밀번호 없이 진입
+    if (APP_MODE === 'demo') {
+      pwGroup.style.display = 'none';
+    } else {
+      pwGroup.style.display = 'block';
+      el('pw-input').value = '';
+      el('pw-input').focus();
+    }
+    loginBtn.disabled = false;
+  } else {
+    pwGroup.style.display = 'none';
+    loginBtn.disabled = true;
+  }
+}
+
+function togglePw() {
+  const inp = el('pw-input');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function doLogin() {
+  const num = el('stu-sel').value;
+  const pwEl = el('pw-input');
+  const pw = (APP_MODE === 'demo') ? '' : (pwEl ? pwEl.value.trim() : '');
+  const errBox = el('login-err');
+  errBox.style.display = 'none';
+
+  if (!num) { showErr('학생을 선택해 주세요!'); return; }
+  if (APP_MODE !== 'demo' && !pw) { showErr('비밀번호를 입력해 주세요!'); return; }
+
+  const btn = el('login-btn');
+  if (btn.disabled) return;
+  lockBtn(btn);
+
+  showSpin();
+  serverCall('verifyLogin', { num: num, password: pw })
+    .then(function(res){
+      hideSpin();
+      unlockBtn(btn);
+      if (!res || !res.success) { showErr(res ? res.error : '로그인 실패'); return; }
+      user        = res.userInfo;
+      skillRec    = res.skillRecord;
+      classStats  = res.classStats;
+      monthlyMins = res.monthlyMins;
+      fitnessLogs = [];
+
+      applyConfig(res.config);
+      buildSkillGrid();
+      buildChallengeModal();
+      startApp();
+    })
+    ['catch'](function(err){
+      hideSpin();
+      unlockBtn(btn);
+      showErr('오류: ' + err.message);
+    });
+}
+
+function showErr(msg) {
+  const b = el('login-err');
+  b.textContent = '⚠️ ' + msg;
+  b.style.display = 'block';
+}
+
+function startApp() {
+  el('login-screen').style.display = 'none';
+  el('app').classList.add('active');
+  el('hdr-name').textContent = user.name;
+  el('hdr-av').textContent = user.name.charAt(0);
+  el('demo-tag').style.display = (APP_MODE === 'demo') ? 'inline-block' : 'none';
+  statsLoaded = false;
+  allLogs = [];
+  refreshUI();
+  goTab(0);
+
+  const now = new Date();
+  const curKey = now.getFullYear() + "-" + (now.getMonth() + 1);
+  if (user.challengeMonth !== curKey) {
+    setTimeout(showChallengeModal, 500);
+  } else if (user.challenge) {
+    setTimeout(showChallengeInfoModal, 500);
+  }
+}
+
+function showChallengeInfoModal() {
+  const c = CHALLENGES[user.challenge];
+  if (!c) return;
+  el('ci-emoji').textContent = c.emoji;
+  el('ci-title').textContent = '이번 달 [' + user.challenge + ' 챌린지]';
+  el('ci-desc').innerHTML = '현재 <b>' + monthlyMins.toFixed(1) + '분</b> / 목표 <b>' + c.goal + '분</b><br>오늘도 즐겁게 줄넘기 해볼까요? 화이팅! 💪';
+  el('challenge-info-modal').classList.add('show');
+  setTimeout(function(){
+    el('challenge-info-modal').classList.remove('show');
+  }, 3000);
+}
+
+function doLogout() {
+  swStop();
+  user = null; skillRec = {}; selSkill = null; fitnessLogs = [];
+  statsLoaded = false; allLogs = [];
+  document.querySelectorAll('.skill-card.sel').forEach(function(b){ b.classList.remove('sel'); });
+  el('skill-grid') && el('skill-grid').classList.remove('has-sel');
+  el('sap') && el('sap').classList.remove('show');
+  const _empty = el('skill-empty'); if (_empty) _empty.style.display = '';
+  el('app').classList.remove('active');
+  el('login-screen').style.display = 'flex';
+  el('stu-sel').value = '';
+  el('pw-group').style.display = 'none';
+  if (el('pw-input')) el('pw-input').value = '';
+  el('login-err').style.display = 'none';
+  el('login-btn').disabled = true;
+}
+
+/* ══════════════════════════════════════════
+   탭 전환
+══════════════════════════════════════════ */
+function goTab(n) {
+  [0,1,2,3].forEach(function(i){
+    el('pn-'+i) && el('pn-'+i).classList.toggle('active', i===n);
+    el('tb-'+i) && el('tb-'+i).classList.toggle('active', i===n);
+    el('bn-'+i) && el('bn-'+i).classList.toggle('active', i===n);
+  });
+  if (n === 3 && !statsLoaded) loadStatsData();
+}
+
+/* ══════════════════════════════════════════
+   현황표 Lazy Load
+══════════════════════════════════════════ */
+function loadStatsData() {
+  if (!user) return;
+  const mins = user.totalMinutes;
+  const tInfo = getTierInfo(mins);
+  setText('st-min', mins.toFixed(1));
+  setText('st-tier', tInfo.name);
+  setText('st-t-ico', tInfo.icon);
+  setText('st-t-lbl', tInfo.msg);
+  renderStamps('st-stamps', tInfo);
+  renderGauges('st-gauges');
+  statsLoaded = true;
+
+  showSpin();
+  serverCall('getStudentLogs', { num: user.num })
+    .then(function(res){
+      hideSpin();
+      if (!res || !res.success) { toast('로그 로딩 실패: ' + (res ? res.error : ''), 'e'); return; }
+      allLogs = res.logs;
+      const now = new Date();
+      calYear  = now.getFullYear();
+      calMonth = now.getMonth();
+      renderCalendar();
+      renderSkillChart();
+    })
+    ['catch'](function(err){
+      hideSpin();
+      toast('로그 오류: ' + err.message, 'e');
+    });
+}
+
+/* ══════════════════════════════════════════
+   도장/칭호 안내
+══════════════════════════════════════════ */
+function openStampInfo() {
+  const ul = el('stamp-tier-list');
+  if (ul) {
+    ul.innerHTML = '';
+    TIERS.forEach(function(t, idx){
+      let range;
+      if (idx === TIERS.length - 1) range = t.minMins + '분 이상';
+      else range = t.minMins + ' ~ ' + t.maxMins + '분';
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="em">' + t.icon + '</span><strong>' + t.name + ':</strong> ' + range + ' (' + t.stampMins + '분 = 도장 1개)';
+      ul.appendChild(li);
+    });
+  }
+  el('stamp-modal').classList.add('show');
+}
+function closeStampInfo() { el('stamp-modal').classList.remove('show'); }
+function openTitleInfo()  { el('title-modal').classList.add('show'); }
+function closeTitleInfo() { el('title-modal').classList.remove('show'); }
+
+/* ══════════════════════════════════════════
+   월간 챌린지
+══════════════════════════════════════════ */
+function showChallengeModal() {
+  el('challenge-modal').classList.add('show');
+}
+function pickMonthlyChallenge(type) {
+  if (!user) return;
+  const c = CHALLENGES[type];
+  if (!c) return;
+
+  el('cf-emoji').textContent = c.emoji;
+  el('cf-title').textContent = c.emoji + ' ' + type + ' 챌린지';
+  el('cf-msg').innerHTML = '이번 달은 <strong>' + type + ' 챌린지</strong>로 도전!<br>목표는 <strong>' + c.goal + '분</strong>이에요.';
+  el('confirm-modal').classList.add('show');
+
+  const okBtn = el('cf-ok');
+  const cancelBtn = el('cf-cancel');
+  const newOk = okBtn.cloneNode(true);
+  const newCancel = cancelBtn.cloneNode(true);
+  okBtn.replaceWith(newOk);
+  cancelBtn.replaceWith(newCancel);
+
+  newCancel.onclick = function(){ el('confirm-modal').classList.remove('show'); };
+  newOk.onclick = function(){
+    el('confirm-modal').classList.remove('show');
+    commitChallenge(type, c);
+  };
+}
+
+function commitChallenge(type, c) {
+  const btns = document.querySelectorAll('#challenge-modal .home-btn');
+  btns.forEach(function(b){ b.disabled = true; });
+
+  showSpin();
+  serverCall('saveMonthlyChallenge', { num: user.num, challengeType: type })
+    .then(function(res){
+      hideSpin();
+      btns.forEach(function(b){ b.disabled = false; });
+      if (!res || !res.success) { toast('❌ 저장 실패: ' + (res ? res.error : ''), 'e'); return; }
+      user.challenge = res.challenge;
+      user.challengeMonth = res.month;
+      el('challenge-modal').classList.remove('show');
+      refreshUI();
+      toast('🎯 이번 달 [' + type + ' 챌린지] 도전 시작!', 's');
+      showLU(c.emoji, type + ' 챌린지 시작!', '목표는 누적 ' + c.goal + '분입니다.\n화이팅! 💪');
+    })
+    ['catch'](function(err){
+      hideSpin();
+      btns.forEach(function(b){ b.disabled = false; });
+      toast('오류: ' + err.message, 'e');
+    });
+}
+
+function toggleCalendar() {
+  const sec = el('cal-section');
+  const isOpen = sec.style.display !== 'none';
+  sec.style.display = isOpen ? 'none' : 'block';
+  if (!isOpen) renderCalendar();
+}
+function calPrev() { calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderCalendar(); }
+function calNext() { calMonth++; if(calMonth>11){calMonth=0; calYear++;} renderCalendar(); }
+
+function renderCalendar() {
+  const dateMap = {};
+  allLogs.filter(function(l){ return l.type === '체력'; }).forEach(function(l){
+    const m = l.detail.match(/([\d.]+)분/);
+    if (m) dateMap[l.date] = (dateMap[l.date] || 0) + parseFloat(m[1]);
+  });
+
+  const MONTHS = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+  setText('cal-month-label', calYear + '년 ' + MONTHS[calMonth]);
+
+  const grid = el('cal-grid');
+  const _t = new Date();
+  const todayStr = _t.getFullYear() + '-' + String(_t.getMonth()+1).padStart(2,'0') + '-' + String(_t.getDate()).padStart(2,'0');
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+
+  let html = ['일','월','화','수','목','금','토'].map(function(d){ return '<div class="cal-head">'+d+'</div>'; }).join('');
+
+  for (let i = 0; i < firstDay; i++) html += '<div class="cal-cell empty"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = calYear + '-' + String(calMonth+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+    const mins = dateMap[dateStr];
+    const isToday = dateStr === todayStr;
+    if (mins) {
+      html += '<div class="cal-cell has-data' + (isToday ? ' today' : '') + '">' +
+              '<span class="cal-day">' + d + '</span>' +
+              '<span class="cal-min">' + mins.toFixed(0) + '분</span>' +
+              '</div>';
+    } else {
+      html += '<div class="cal-cell no-data' + (isToday ? ' today' : '') + '">' +
+              '<span class="cal-day">' + d + '</span>' +
+              '</div>';
+    }
+  }
+  grid.innerHTML = html;
+}
+
+/* 기술 성장 그래프 — 자체 캔버스 라인 차트 */
+function renderSkillChart() {
+  const canvas = el('skill-chart');
+  const isEmpty = el('chart-empty');
+  const legend = el('chart-legend');
+
+  const skillLogs = allLogs.filter(function(l){
+    return l.type === '기술' && l.detail.indexOf('미갱신') < 0;
+  });
+
+  if (!skillLogs.length) {
+    canvas.style.display = 'none';
+    isEmpty.style.display = 'block';
+    if (legend) legend.innerHTML = '';
+    return;
+  }
+  canvas.style.display = 'block';
+  isEmpty.style.display = 'none';
+
+  const dateSet = Array.from(new Set(skillLogs.map(function(l){ return l.date; }))).sort();
+
+  const datasets = SKILL_KEYS.map(function(k){
+    const s = SKILLS[k];
+    const data = dateSet.map(function(date){
+      const entries = skillLogs
+        .filter(function(l){ return l.date === date && l.detail.indexOf(k + ' ') === 0; })
+        .map(function(l){ const m = l.detail.match(/(\d+)개/); return m ? parseInt(m[1]) : 0; });
+      return entries.length ? Math.max.apply(null, entries) : null;
+    });
+    if (data.every(function(v){ return v === null; })) return null;
+    return {
+      label: s.emoji + ' ' + k,
+      data: data,
+      color: s.color,
+    };
+  }).filter(Boolean);
+
+  const labels = dateSet.map(function(d){
+    const parts = d.split('-');
+    return parseInt(parts[1]) + '/' + parseInt(parts[2]);
+  });
+
+  drawLineChart(canvas, labels, datasets);
+  renderChartLegend('chart-legend', datasets);
+}
+
+/* ══════════════════════════════════════════
+   티어/칭호 계산
+══════════════════════════════════════════ */
+function getTierInfo(mins) {
+  if (!TIERS || TIERS.length === 0) {
+    return { name:'-', icon:'🏅', stampCls:'bronze', maxStamps:10, stamps:0, msg:'티어 미설정' };
+  }
+  let curIdx = -1;
+  for (let i = 0; i < TIERS.length; i++) {
+    if (mins >= TIERS[i].minMins && mins <= TIERS[i].maxMins) {
+      curIdx = i; break;
+    }
+  }
+  if (curIdx === -1) curIdx = TIERS.length - 1;
+  const cur = TIERS[curIdx];
+  const stampMins = cur.stampMins > 0 ? cur.stampMins : 10;
+  const stamps = Math.floor((mins - cur.minMins) / stampMins);
+  const stampCls = (TIER_VISUAL[cur.name] || {}).stampCls || 'gold';
+
+  let msg;
+  if (curIdx < TIERS.length - 1) {
+    const next = TIERS[curIdx + 1];
+    const remaining = Math.max(0, next.minMins - mins);
+    msg = next.name + '까지 ' + remaining.toFixed(1) + '분 남음';
+  } else {
+    msg = '최고 티어 달성! 🏆';
+  }
+
+  return {
+    name: cur.name,
+    icon: cur.icon,
+    stampCls: stampCls,
+    maxStamps: 10,
+    stamps: Math.min(Math.max(stamps, 0), 10),
+    msg: msg
+  };
+}
+
+function getTitleInfo(mins) {
+  if (mins < 100)  return { name:"줄넘기 새싹",        label:"🌱 줄넘기 새싹",        icon:"🌱" };
+  if (mins < 500)  return { name:"줄넘기 병아리",      label:"🐣 줄넘기 병아리",      icon:"🐣" };
+  if (mins < 1000) return { name:"동네 줄넘기 대장",   label:"🏃‍♂️ 동네 줄넘기 대장", icon:"🏃‍♂️" };
+  if (mins < 3000) return { name:"줄넘기 히어로",      label:"🦸‍♂️ 줄넘기 히어로",     icon:"🦸‍♂️" };
+  return { name:"전설의 줄넘기 마스터", label:"👑 전설의 줄넘기 마스터", icon:"👑" };
+}
+
+/* ══════════════════════════════════════════
+   UI 갱신
+══════════════════════════════════════════ */
+function refreshUI() {
+  const mins = user.totalMinutes;
+  const tInfo = getTierInfo(mins);
+  const titleInfo = getTitleInfo(mins);
+
+  if (classStats) {
+    const cur = classStats.classTotalMins;
+    const goal = classStats.classGoal;
+    const pct = Math.min((cur / goal) * 100, 100).toFixed(1);
+    const text = cur.toLocaleString() + ' / ' + goal.toLocaleString() + '분 (' + pct + '%)';
+    setText('h-class-txt', text);
+    el('h-class-fill').style.width = pct + '%';
+  }
+
+  if (user.challenge && CHALLENGES[user.challenge]) {
+    const c = CHALLENGES[user.challenge];
+    const myCur = monthlyMins;
+    const myGoal = c.goal;
+    const myPct = Math.min((myCur / myGoal) * 100, 100).toFixed(1);
+    const labelText = c.emoji + ' ' + user.challenge;
+    const valText = myCur.toFixed(0) + '/' + myGoal + '분 (' + myPct + '%)';
+
+    setText('h-my-title', '🚩 ' + labelText);
+    setText('h-my-txt', valText);
+    el('h-my-fill').style.width = myPct + '%';
+
+    setText('mg-title', c.emoji + ' 이번 달 ' + user.challenge + ' 챌린지');
+    setText('mg-txt', myCur.toFixed(1) + ' / ' + myGoal + '분 (' + myPct + '%)');
+    el('mg-fill').style.width = myPct + '%';
+    el('mg-fill').style.background = c.mgFill || 'var(--blue)';
+  } else {
+    setText('h-my-title', '🚩 목표 미선택');
+    setText('h-my-txt', '-');
+    el('h-my-fill').style.width = '0%';
+    setText('mg-title', '🚩 월간 챌린지를 선택하세요!');
+    setText('mg-txt', '- 분');
+    el('mg-fill').style.width = '0%';
+  }
+
+  setText('home-user-name', user.name);
+  const badge = el('user-title-badge');
+  if (titleInfo.name) {
+    badge.innerHTML = titleInfo.icon + ' ' + titleInfo.name;
+    badge.style.display = 'inline-flex';
+  } else {
+    badge.style.display = 'none';
+  }
+
+  ['sb-min','qs-min'].forEach(function(id){ setText(id, mins.toFixed(1)); });
+  ['sb-tier','qs-tier'].forEach(function(id){ setText(id, tInfo.name); });
+  ['sb-t-ico','qs-t-ico'].forEach(function(id){ setText(id, tInfo.icon); });
+  ['sb-t-lbl','qs-t-lbl'].forEach(function(id){ setText(id, tInfo.msg); });
+  renderStamps('sb-stamps', tInfo);
+  ['sb-gauges','sk-gauges'].forEach(function(id){ renderGauges(id); });
+
+  const tHint = el('sw-tier-hint');
+  if (tHint) tHint.textContent = 'STOPWATCH · ' + tInfo.name + ' 티어: ' + tInfo.icon;
+
+  if (statsLoaded) {
+    setText('st-min', mins.toFixed(1));
+    setText('st-tier', tInfo.name);
+    setText('st-t-ico', tInfo.icon);
+    setText('st-t-lbl', tInfo.msg);
+    renderStamps('st-stamps', tInfo);
+    renderGauges('st-gauges');
+  }
+
+  if (selSkill) updateSIB();
+}
+
+function renderStamps(id, tInfo) {
+  const wrap = el(id);
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  for (let i = 1; i <= tInfo.maxStamps; i++) {
+    const d = document.createElement('div');
+    d.className = 'stamp ' + tInfo.stampCls + (i <= tInfo.stamps ? ' earned' : '');
+    d.textContent = i <= tInfo.stamps ? tInfo.icon : '⭕';
+    wrap.appendChild(d);
+  }
+}
+
+function renderGauges(id) {
+  const wrap = el(id);
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  SKILL_KEYS.forEach(function(k){
+    const cfg  = SKILLS[k];
+    const best = skillRec[k] || 0;
+    const lv   = Math.min(Math.floor(best / cfg.perLevel), cfg.maxLv);
+    const pct  = Math.min((best / cfg.max) * 100, 100);
+    const isMaxed = lv >= cfg.maxLv;
+    const lvCls = isMaxed ? 'max' : (lv === 0 ? 'zero' : '');
+    const sgCls = isMaxed ? 'sgauge maxed' : 'sgauge';
+
+    wrap.insertAdjacentHTML('beforeend',
+      '<div class="' + sgCls + '" style="--sg-c:' + cfg.color + ';--sg-bg:' + cfg.bg + ';">' +
+        '<div class="sgauge-header">' +
+          '<span class="sgauge-name">' +
+            '<span class="sg-emoji">' + cfg.emoji + '</span>' + k +
+          '</span>' +
+          '<div class="sgauge-meta">' +
+            '<span class="sgauge-cnt">' + best + '개</span>' +
+            '<span class="lv-badge ' + lvCls + '">' + (isMaxed ? '🏆 ' : '') + 'Lv.' + lv + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="gauge-track">' +
+          '<div class="gauge-fill" style="width:' + pct + '%"></div>' +
+        '</div>' +
+      '</div>'
+    );
+  });
+}
+
+/* ══════════════════════════════════════════
+   스톱워치 (트랙 A)
+══════════════════════════════════════════ */
+function swStart() {
+  if (swOn) return;
+  swOn = true;
+  swTimer = setInterval(function(){ swSec++; renderSW(); }, 1000);
+  el('sw-start').disabled = true;
+  el('sw-stop').disabled  = false;
+  el('sw-reset').disabled = true;
+  el('sw-save').disabled  = true;
+}
+function swStop() {
+  if (!swOn) return;
+  swOn = false; clearInterval(swTimer);
+  el('sw-start').disabled = false;
+  el('sw-stop').disabled  = true;
+  el('sw-reset').disabled = false;
+  el('sw-save').disabled  = swSec === 0;
+}
+function swReset() {
+  swStop(); swSec = 0; renderSW();
+  el('sw-save').disabled = true;
+  el('sw-reset').disabled = true;
+}
+function swSave() {
+  if (swSec === 0) return;
+  const btn = el('sw-save');
+  if (btn.disabled) return;
+  lockBtn(btn);
+  postTime(swSec / 60, '스톱워치', function(){ unlockBtn(btn); });
+  swReset();
+}
+function renderSW() {
+  const m = String(Math.floor(swSec/60)).padStart(2,'0');
+  const s = String(swSec%60).padStart(2,'0');
+  el('sw-disp').textContent = m + ':' + s;
+}
+
+function saveManual() {
+  const v = parseFloat(el('man-min').value);
+  if (!v || v<=0 || v>120) { toast('1~120분 사이로 입력해 주세요!', 'e'); return; }
+  const btn = document.querySelector('.btn-msave');
+  if (btn && btn.disabled) return;
+  lockBtn(btn);
+  postTime(v, '직접 입력', function(){ unlockBtn(btn); });
+  el('man-min').value = '';
+}
+
+function postTime(mins, src, onDone) {
+  if (!user) { if (onDone) onDone(); return; }
+  const prevTier = getTierInfo(user.totalMinutes);
+  const prevTitle = getTitleInfo(user.totalMinutes);
+
+  showSpin();
+  serverCall('saveTimeLog', { num: user.num, name: user.name, minutes: mins })
+    .then(function(res){
+      hideSpin();
+      if (onDone) onDone();
+      if (!res || !res.success) { toast('❌ ' + (res ? res.error : ''), 'e'); return; }
+      user.totalMinutes = res.newTotalMinutes;
+      classStats = res.classStats;
+      monthlyMins = res.monthlyMins;
+      fitnessLogs.unshift({ mins: mins.toFixed(1), src: src, ts: new Date() });
+      renderFitnessLog();
+      refreshUI();
+      toast('✅ ' + mins.toFixed(1) + '분 저장 완료! (' + src + ')', 's');
+
+      const newTier = getTierInfo(res.newTotalMinutes);
+      const newMins = res.newTotalMinutes;
+      const newTitle = getTitleInfo(newMins);
+
+      if (newTitle.name && newTitle.name !== prevTitle.name) {
+        const msg = '누적 ' + newMins.toFixed(1) + '분 달성!\n새로운 칭호 획득!! 🎉';
+        setTimeout(function(){ showLU(newTitle.icon, '[' + newTitle.name + '] 달성!', msg); }, 600);
+      } else if (newTier.name !== prevTier.name) {
+        const msg = '🎉 ' + newTier.name + ' 티어 승급!! 🎉\n새로운 도장을 모아보세요!';
+        setTimeout(function(){ showLU(newTier.icon, newTier.name + ' 승급!', msg); }, 600);
+      } else if (newTier.stamps > prevTier.stamps) {
+        const msg = '누적 ' + res.newTotalMinutes.toFixed(1) + '분!\n' + newTier.name + ' 도장이 ' + newTier.stamps + '개가 됐어요! 💪';
+        setTimeout(function(){ showLU(newTier.icon, '도장 획득!', msg); }, 600);
+      }
+    })
+    ['catch'](function(err){
+      hideSpin();
+      if (onDone) onDone();
+      toast('저장 오류: ' + err.message, 'e');
+    });
+}
+
+function renderFitnessLog() {
+  const wrap = el('fitness-log');
+  if (!fitnessLogs.length) {
+    wrap.innerHTML = '<div class="empty-state"><div class="em">📭</div><p>아직 기록이 없어요!</p></div>';
+    return;
+  }
+  wrap.innerHTML = fitnessLogs.slice(0,8).map(function(l){
+    return '<div class="log-item">' +
+      '<div><div class="log-type">⏱️ ' + l.mins + '분 연습</div><div class="log-detail">' + l.src + '</div></div>' +
+      '<div class="log-time">' + fmtTime(l.ts) + '</div>' +
+      '</div>';
+  }).join('');
+}
+function fmtTime(d) { return d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0'); }
+
+/* ══════════════════════════════════════════
+   기술 도전 (트랙 B)
+══════════════════════════════════════════ */
+function pickSkill(k) {
+  selSkill = k;
+  const inp = el('skill-count');
+  if (inp) { inp.value = ''; inp.focus(); }
+  document.querySelectorAll('.skill-card').forEach(function(b){ b.classList.remove('sel'); });
+  el('sc-'+k) && el('sc-'+k).classList.add('sel');
+  el('skill-grid') && el('skill-grid').classList.add('has-sel');
+  const panel = el('sap');
+  if (panel) {
+    panel.style.setProperty('--skill-c', SKILLS[k].color);
+    panel.style.setProperty('--skill-bg', SKILLS[k].bg);
+    panel.classList.add('show');
+  }
+  const empty = el('skill-empty');
+  if (empty) empty.style.display = 'none';
+  updateSIB();
+}
+
+function updateSIB() {
+  if (!selSkill) return;
+  const cfg  = SKILLS[selSkill];
+  const best = skillRec[selSkill] || 0;
+  const lv   = Math.min(Math.floor(best / cfg.perLevel), cfg.maxLv);
+  const pct  = Math.min((best / cfg.max) * 100, 100);
+  const nxt  = lv < cfg.maxLv ? (lv+1)*cfg.perLevel - best : 0;
+
+  setText('sib-name', cfg.emoji + ' ' + selSkill);
+  setText('sib-best', '🏆 최고 ' + best + '개');
+  el('sib-gauge').style.width = pct + '%';
+  setText('sib-lv', 'Lv.' + lv);
+  setText('sib-next', lv >= cfg.maxLv ? '🥇 최고 레벨!' : '다음 ' + nxt + '개');
+  el('kp-hint').textContent = cfg.perLevel + '개마다 1레벨 · 최대 Lv.' + cfg.maxLv;
+}
+
+function submitSkill() {
+  if (!selSkill) { toast('기술을 먼저 선택해 주세요! 👆', 'e'); return; }
+  const cnt = parseInt(el('skill-count').value);
+  if (!cnt || cnt <= 0) { toast('개수를 입력해 주세요!', 'e'); return; }
+  if (!user) return;
+
+  const btn = document.querySelector('.sap-submit');
+  if (btn && btn.disabled) return;
+  lockBtn(btn);
+
+  showSpin();
+  serverCall('updateSkillRecord', { num: user.num, name: user.name, skillName: selSkill, count: cnt })
+    .then(function(res){
+      hideSpin();
+      unlockBtn(btn);
+      if (!res || !res.success) { toast('❌ ' + (res ? res.error : ''), 'e'); return; }
+      if (res.isNewRecord) {
+        skillRec[selSkill] = res.newBest;
+        refreshUI();
+        toast('🏆 신기록! ' + selSkill + ' ' + res.newBest + '개!!', 'g');
+        if (res.leveledUp) {
+          setTimeout(function(){
+            showLU(
+              SKILLS[selSkill].emoji,
+              selSkill + ' Lv.' + res.newLevel + ' 달성!',
+              res.newBest + '개 성공!\nLv.' + res.prevLevel + ' → Lv.' + res.newLevel + ' 🎉'
+            );
+          }, 600);
+        }
+      } else {
+        toast('현재 최고 ' + res.prevBest + '개! 더 도전해봐요! 💪', 's');
+      }
+      el('skill-count').value = '';
+    })
+    ['catch'](function(err){
+      hideSpin();
+      unlockBtn(btn);
+      toast('오류: ' + err.message, 'e');
+    });
+}
+
+/* ══════════════════════════════════════════
+   레벨업 모달
+══════════════════════════════════════════ */
+function showLU(emoji, title, desc) {
+  setText('lu-emoji', emoji);
+  setText('lu-title', title);
+  el('lu-desc').innerHTML = desc.replace(/\n/g,'<br>');
+  el('lu-modal').classList.add('show');
+}
+function closeLU() { el('lu-modal').classList.remove('show'); }
+
+/* ══════════════════════════════════════════
+   유틸
+══════════════════════════════════════════ */
+function el(id)        { return document.getElementById(id); }
+function setText(id,v) { const e=el(id); if(e) e.textContent=v; }
+
+function lockBtn(btn) {
+  if (!btn) return;
+  btn.disabled = true;
+}
+function unlockBtn(btn) {
+  if (!btn) return;
+  btn.disabled = false;
+}
+function toast(msg, type) {
+  if (!type) type = 'i';
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  el('toast-box').appendChild(t);
+  setTimeout(function(){ t.remove(); }, 3200);
+}
+function showSpin() { el('spinner').classList.add('show'); }
+function hideSpin() { el('spinner').classList.remove('show'); }
+</script>
+<script>
+/* 체험 모드 안내 배너 (전 앱 일관) */
+(function(){
+  function isDemo(){
+    try{
+      if(/[#&]c=/.test(location.hash||'')) return false;
+      for(var j=0;j<localStorage.length;j++){ var k=localStorage.key(j)||''; if(/exec|gasurl|serverurl|sheet_api|gas_exec|appserverurl|endpoint/i.test(k) && localStorage.getItem(k)) return false; }
+      return true;
+    }catch(e){ return true; }
+  }
+  function show(){
+    if(document.getElementById('__demoBar')) return;
+    if(!isDemo()) return;
+    var bar=document.createElement('div'); bar.id='__demoBar';
+    bar.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2147483000;background:#1f2937;color:#fff;font-size:13px;line-height:1.45;padding:9px 38px calc(9px + env(safe-area-inset-bottom)) 14px;text-align:center;font-family:sans-serif;box-shadow:0 -2px 10px rgba(0,0,0,0.25);';
+    bar.innerHTML='체험 모드예요 · 활동 기록은 이 기기에만 저장돼요(이어하기 가능). 선생님이 구글 시트를 연결하면 시트에 저장됩니다.';
+    var x=document.createElement('button'); x.type='button'; x.setAttribute('aria-label','닫기'); x.textContent='✕';
+    x.style.cssText='position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:#fff;font-size:16px;line-height:1;cursor:pointer;padding:6px;';
+    x.onclick=function(){ try{ bar.remove(); }catch(e){ bar.style.display='none'; } };
+    bar.appendChild(x); document.body.appendChild(bar);
+  }
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', show); } else { show(); }
+})();
+</script>
+</body>
+</html>
